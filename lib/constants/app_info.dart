@@ -21,7 +21,7 @@ class AppInfo {
 
   static const String mobileAuthor = 'zarzet';
 
-  static const String githubRepo = 'mornyeapp/Mornye';
+  static const String githubRepo = 'iissannaik/Mornye';
   static const String githubUrl = 'https://github.com/$githubRepo';
   static const String websiteUrl = 'https://iissannaik.github.io';
 
