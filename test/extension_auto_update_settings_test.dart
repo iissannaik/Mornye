@@ -114,7 +114,6 @@ void main() {
       for (final title in [
         'Startup tab',
         'Verification browser',
-        'Update Channel',
       ]) {
         expect(tester.getTopLeft(find.text(title)).dx, rowLeft, reason: title);
       }
@@ -126,9 +125,6 @@ void main() {
       await tester.tap(find.text('Library').first);
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).startupTab, StartupTab.library);
-      await tester.tap(find.text('Preview').first);
-      await tester.pumpAndSettle();
-      expect(container.read(settingsProvider).updateChannel, 'preview');
       await tester.tap(find.text('External').first);
       await tester.pumpAndSettle();
       expect(

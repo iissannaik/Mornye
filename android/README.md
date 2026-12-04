@@ -207,7 +207,7 @@ Both services are declared with `foregroundServiceType="dataSync"` in
 | Notification IDs | 1001 (foreground), 1 (result), 4 (verification required) | 1002 |
 | Wake lock tag | `Mornye:DownloadWakeLock` | `Mornye:BackgroundWorkWakeLock` |
 | Wake lock timing | 30 min timeout, renewed on progress updates once 15 min have passed | 30 min timeout, re-acquired by a 15 min timer |
-| Started by | `startDownloadService`, `startNativeDownloadWorker` (intent actions `com.zarz.mornye.action.*`) | `startBackgroundWork` for a `kind` (Dart uses `library_scan` and `app_update`) |
+| Started by | `startDownloadService`, `startNativeDownloadWorker` (intent actions `com.zarz.mornye.action.*`) | `startBackgroundWork` for a kind such as `library_scan` |
 | Stopped by | `stopDownloadService`, the native queue finishing or being cancelled, an invalid queue payload, a null restart intent, `onTimeout` | `stopBackgroundWork` for the last active kind, `onTimeout` |
 
 `BackgroundWorkService.start` returns false when Android refuses the start;

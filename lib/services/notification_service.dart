@@ -42,7 +42,6 @@ class NotificationService {
       'The previous library scan was interrupted. Scan the folder again to continue. Your indexed tracks are still available.';
 
   static const String libraryScanWorkKind = 'library_scan';
-  static const String updateDownloadWorkKind = 'app_update';
   int _linkTransferSequence = 0;
   int _networkEditSequence = 0;
 
@@ -115,14 +114,6 @@ class NotificationService {
     };
   }
 
-  Future<void> beginUpdateDownloadWork({required String version}) =>
-      beginBackgroundWork(
-        updateDownloadWorkKind,
-        title:
-            _l10n?.notifDownloadingUpdate(version) ??
-            'Downloading ${AppInfo.appName} v$version',
-      );
-
   Future<bool> _showInBackgroundWork(
     String kind, {
     required String title,
@@ -145,7 +136,6 @@ class NotificationService {
   }
 
   static const int downloadProgressId = 1;
-  static const int updateDownloadId = 2;
   static const int libraryScanId = 3;
   static const int verificationRequiredId = 4;
   static const String channelId = 'download_progress';
@@ -674,74 +664,6 @@ class NotificationService {
   /// Clears a paused-scan notice once the foreground service shows progress.
   Future<void> cancelLibraryScanNotification() async {
     await _notifications.cancel(id: libraryScanId);
-  }
-
-  Future<void> showUpdateDownloadProgress({
-    required String version,
-    required int received,
-    required int total,
-  }) async {
-    if (!_showsProgressNotifications) return;
-    if (!_isInitialized) await initialize();
-
-    final percentage = total > 0 ? (received * 100 ~/ total) : 0;
-    final receivedMB = formatMegabytes(received);
-    final totalMB = formatMegabytes(total);
-    final title =
-        _l10n?.notifDownloadingUpdate(version) ??
-        'Downloading ${AppInfo.appName} v$version';
-    final body =
-        _l10n?.notifUpdateProgress(receivedMB, totalMB, percentage) ??
-        '$receivedMB / $totalMB MB • $percentage%';
-    if (await _showInBackgroundWork(
-      updateDownloadWorkKind,
-      title: title,
-      body: body,
-      progress: total > 0 ? percentage : -1,
-    )) {
-      return;
-    }
-
-    await _showSafely(
-      id: updateDownloadId,
-      title: title,
-      body: body,
-      details: _details(progress: percentage),
-    );
-  }
-
-  Future<void> showUpdateDownloadComplete({required String version}) async {
-    if (!_isInitialized) await initialize();
-
-    await _showSafely(
-      id: updateDownloadId,
-      title: _l10n?.notifUpdateReady ?? 'Update Ready',
-      body:
-          _l10n?.notifUpdateReadyBody(version) ??
-          '${AppInfo.appName} v$version downloaded. Tap to install.',
-      details: _details(
-        playSound: true,
-        presentBadge: true,
-        presentSound: true,
-      ),
-    );
-  }
-
-  Future<void> showUpdateDownloadFailed() async {
-    if (!_isInitialized) await initialize();
-
-    await _showSafely(
-      id: updateDownloadId,
-      title: _l10n?.notifUpdateFailed ?? 'Update Failed',
-      body:
-          _l10n?.notifUpdateFailedBody ??
-          'Could not download update. Try again later.',
-      details: _details(playSound: true),
-    );
-  }
-
-  Future<void> cancelUpdateNotification() async {
-    await _notifications.cancel(id: updateDownloadId);
   }
 
   /// Tells that followed shows have new [episodes]. One episode names its

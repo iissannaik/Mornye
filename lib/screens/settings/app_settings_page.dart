@@ -77,23 +77,6 @@ class AppSettingsPage extends ConsumerWidget {
                         .read(settingsProvider.notifier)
                         .setExtensionVerificationBrowserMode(mode),
                   ),
-                  SettingsSwitchItem(
-                    icon: Icons.system_update_outlined,
-                    title: context.l10n.optionsCheckUpdates,
-                    subtitle: context.l10n.optionsCheckUpdatesSubtitle,
-                    value: settings.checkForUpdates,
-                    onChanged: (v) => ref
-                        .read(settingsProvider.notifier)
-                        .setCheckForUpdates(v),
-                    showDivider: settings.checkForUpdates,
-                  ),
-                  if (settings.checkForUpdates)
-                    _UpdateChannelSelector(
-                      currentChannel: settings.updateChannel,
-                      onChanged: (v) => ref
-                          .read(settingsProvider.notifier)
-                          .setUpdateChannel(v),
-                    ),
                 ],
               ),
 
@@ -297,52 +280,6 @@ class AppSettingsPage extends ConsumerWidget {
         );
       }
     }
-  }
-}
-
-class _UpdateChannelSelector extends StatelessWidget {
-  final String currentChannel;
-  final ValueChanged<String> onChanged;
-  const _UpdateChannelSelector({
-    required this.currentChannel,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // The shared row, so the title lines up with the rows around it.
-    return SettingsSegmentedRow(
-      icon: Icons.new_releases_outlined,
-      title: context.l10n.optionsUpdateChannel,
-      description: currentChannel == 'preview'
-          ? context.l10n.optionsUpdateChannelPreview
-          : context.l10n.optionsUpdateChannelStable,
-      labels: {
-        'stable': context.l10n.channelStable,
-        'preview': context.l10n.channelPreview,
-      },
-      selected: currentChannel == 'preview' ? 'preview' : 'stable',
-      onChanged: onChanged,
-      footer: Row(
-        children: [
-          AppIcon(
-            Icons.info_outline,
-            size: 16,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.l10n.optionsUpdateChannelWarning,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

@@ -8,7 +8,6 @@ import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/download_settings_page.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/material_symbols.dart';
 import 'package:mornye/theme/mornye_icons.dart';
@@ -19,7 +18,6 @@ import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_choice_chip.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
-import 'package:mornye/widgets/update_dialog.dart';
 
 import 'support/tooltip_finder.dart';
 
@@ -573,46 +571,6 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('required update resists back and barrier ($variant)', (
-        tester,
-      ) async {
-        tester.view.physicalSize = const Size(393, 740);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(
-          _app(
-            theme,
-            Builder(
-              builder: (context) => Scaffold(
-                body: TextButton(
-                  child: const Text('Update'),
-                  onPressed: () => showUpdateDialog(
-                    context,
-                    updateInfo: UpdateInfo(
-                      version: '9.0.0',
-                      changelog: 'Playback and library improvements.\n' * 8,
-                      downloadUrl: 'https://example.com/release',
-                      releasesBehind: 3,
-                    ),
-                    onDisableUpdates: () =>
-                        fail('Cannot disable required update'),
-                    forced: true,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.tap(find.text('Update'));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.tapAt(const Offset(5, 5));
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        expect(find.byType(UpdateDialog), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
     }
 
     testWidgets('announcement keeps explicit dismissal (Mornye: $mornye)', (

@@ -395,8 +395,6 @@ class AppSettings {
   // Material: idle lyrics shrink the player to a slim bar, not hide it.
   final bool compactPlayer;
   final bool isFirstLaunch;
-  final bool checkForUpdates;
-  final String updateChannel;
   final bool hasSearchedBefore;
   final String folderOrganization;
   final String folderPathTemplate;
@@ -743,8 +741,6 @@ class AppSettings {
     this.autoHideLyricsControlsWithAccessibility = false,
     this.compactPlayer = false,
     this.isFirstLaunch = true,
-    this.checkForUpdates = true,
-    this.updateChannel = 'stable',
     this.hasSearchedBefore = false,
     this.folderOrganization = 'none',
     this.folderPathTemplate = '{artist}/{album}',
@@ -983,8 +979,6 @@ class AppSettings {
     bool? autoHideLyricsControlsWithAccessibility,
     bool? compactPlayer,
     bool? isFirstLaunch,
-    bool? checkForUpdates,
-    String? updateChannel,
     bool? hasSearchedBefore,
     String? folderOrganization,
     String? folderPathTemplate,
@@ -1198,8 +1192,6 @@ class AppSettings {
           this.autoHideLyricsControlsWithAccessibility,
       compactPlayer: compactPlayer ?? this.compactPlayer,
       isFirstLaunch: isFirstLaunch ?? this.isFirstLaunch,
-      checkForUpdates: checkForUpdates ?? this.checkForUpdates,
-      updateChannel: updateChannel ?? this.updateChannel,
       hasSearchedBefore: hasSearchedBefore ?? this.hasSearchedBefore,
       folderOrganization: folderOrganization ?? this.folderOrganization,
       folderPathTemplate: folderPathTemplate ?? this.folderPathTemplate,

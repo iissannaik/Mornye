@@ -180,7 +180,7 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Library scans and app update downloads with the screen off -->
+        <!-- Library scans and other background work with the screen off -->
         <service
             android:name=".BackgroundWorkService"
             android:exported="false"

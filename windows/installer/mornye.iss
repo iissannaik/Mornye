@@ -10,9 +10,7 @@
 ; Installs to %LOCALAPPDATA%\Programs\Mornye without elevation, adds a Start
 ; Menu shortcut (desktop shortcut optional), registers the mornye:// URL
 ; protocol under HKCU\Software\Classes and closes a running Mornye before
-; replacing files. The in-app updater runs the installer with
-;   /SILENT /SP- /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELAUNCH=1
-; and /RELAUNCH=1 starts Mornye again once a silent install finishes.
+; replacing files.
 
 #ifndef AppVersion
   #error AppVersion is required

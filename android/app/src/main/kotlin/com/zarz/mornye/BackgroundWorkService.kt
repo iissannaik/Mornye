@@ -15,8 +15,8 @@ import androidx.core.app.NotificationCompat
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Keeps user-started, non-download work (library scans, app update
- * downloads) running with the screen off. Without a foreground service the
+ * Keeps user-started, non-download work (such as library scans) running with
+ * the screen off. Without a foreground service the
  * process becomes cached when the activity stops, and Android freezes it.
  *
  * Work is reference-counted by kind; the service stops itself when the last
@@ -126,7 +126,7 @@ class BackgroundWorkService : Service() {
                     "Background tasks",
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Library scans and app updates in progress"
+                    description = "Background tasks in progress"
                     setShowBadge(false)
                 },
             )
