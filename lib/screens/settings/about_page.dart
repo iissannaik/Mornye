@@ -147,6 +147,13 @@ class AboutPage extends StatelessWidget {
               connected: true,
               children: [
                 _AboutSettingsItem(
+                  icon: Icons.language_outlined,
+                  title: 'Mornye website',
+                  subtitle: 'iissannaik.github.io',
+                  onTap: () => _launchUrl(context, AppInfo.websiteUrl),
+                  showDivider: true,
+                ),
+                _AboutSettingsItem(
                   icon: Icons.phone_android,
                   title: context.l10n.aboutMobileSource,
                   subtitle: 'github.com/${AppInfo.githubRepo}',

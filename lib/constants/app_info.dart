@@ -23,6 +23,7 @@ class AppInfo {
 
   static const String githubRepo = 'mornyeapp/Mornye';
   static const String githubUrl = 'https://github.com/$githubRepo';
+  static const String websiteUrl = 'https://iissannaik.github.io';
 
   /// Desktop packages are published here; the source stays in [githubRepo].
   static const String desktopGithubRepo = 'mornyeapp/Mornye-Desktop';
