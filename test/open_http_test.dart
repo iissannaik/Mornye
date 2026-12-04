@@ -132,7 +132,7 @@ void main() {
     expect(text, contains('Host: 127.0.0.1:${server.port}\r\n'));
     expect(
       text,
-      contains('User-Agent: ${AppInfo.appName}/${AppInfo.version}\r\n'),
+      contains('User-Agent: ${AppInfo.productName}/${AppInfo.version}\r\n'),
     );
     expect(text, contains('Connection: close\r\n'));
     expect(text, contains('Accept: */*\r\n'));

@@ -213,7 +213,7 @@ String decodeHttpText(List<int> bytes, String? contentType) {
 class OpenHttp {
   OpenHttp({OpenHttpConnector? connector, String? userAgent})
     : _connect = connector ?? openHttpSocket,
-      userAgent = userAgent ?? '${AppInfo.appName}/${AppInfo.version}';
+      userAgent = userAgent ?? '${AppInfo.productName}/${AppInfo.version}';
 
   static const defaultTimeout = Duration(seconds: 15);
   static const defaultMaxBytes = 16 << 20;

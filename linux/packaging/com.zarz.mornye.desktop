@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Version=1.4
-Name=Mornye
+Name=Mornye+
 GenericName=Music Player
-Comment=Play, organize and download your music library
+Comment=Mornye+ extended edition: play, organize and download your music library
 Exec=mornye %U
 Icon=com.zarz.mornye
 Terminal=false

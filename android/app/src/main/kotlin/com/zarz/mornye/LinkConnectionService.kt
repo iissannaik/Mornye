@@ -60,7 +60,7 @@ class LinkConnectionService : Service() {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Mornye Link", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, "Mornye+ Link", NotificationManager.IMPORTANCE_LOW)
                     .apply { setShowBadge(false) },
             )
         }
@@ -117,7 +117,7 @@ class LinkConnectionService : Service() {
 
     private fun notification(name: String): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Mornye Link")
+            .setContentTitle("Mornye+ Link")
             .setContentText(name)
             .setSmallIcon(R.drawable.ic_notification_airplay)
             .setContentIntent(mainActivityContentIntent())

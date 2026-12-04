@@ -15,7 +15,10 @@ class AppInfo {
   static String versionLabel({bool debug = kDebugMode}) =>
       debug ? 'Internal' : version;
 
-  static const String appName = 'Mornye';
+  /// User-facing name for this extended edition.
+  static const String appName = 'Mornye+';
+  /// Stable product identity used by protocol headers and saved backups.
+  static const String productName = 'Mornye';
   static const String license = 'LGPL-3.0-only';
   static const String copyright = '© 2026 Zarz Eleutherius';
 

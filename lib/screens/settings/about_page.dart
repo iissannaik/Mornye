@@ -148,7 +148,7 @@ class AboutPage extends StatelessWidget {
               children: [
                 _AboutSettingsItem(
                   icon: Icons.language_outlined,
-                  title: 'Mornye website',
+                  title: 'Mornye+ website',
                   subtitle: 'iissannaik.github.io',
                   onTap: () => _launchUrl(context, AppInfo.websiteUrl),
                   showDivider: true,
@@ -383,6 +383,15 @@ class _AppHeaderCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Extended edition of Mornye',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

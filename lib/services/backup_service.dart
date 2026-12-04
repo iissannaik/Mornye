@@ -275,7 +275,7 @@ class BackupService {
       final metadata = {
         'magic': magic,
         'format_version': formatVersion,
-        'app': AppInfo.appName,
+        'app': AppInfo.productName,
         'app_version': AppInfo.displayVersion,
         'created_at': DateTime.now().toIso8601String(),
         'history_count': historyCount,

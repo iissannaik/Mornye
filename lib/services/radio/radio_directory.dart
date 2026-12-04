@@ -196,7 +196,7 @@ class RadioDirectory {
   final Set<String> _failed = {};
 
   static const _headers = {
-    'User-Agent': '${AppInfo.appName}/${AppInfo.version}',
+    'User-Agent': '${AppInfo.productName}/${AppInfo.version}',
     'Accept': 'application/json',
   };
 

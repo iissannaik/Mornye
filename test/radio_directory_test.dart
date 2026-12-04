@@ -97,7 +97,7 @@ void main() {
     expect(client.currentMirror, 'm1.api.example.com');
     expect(
       fullRequests.last.headers['User-Agent'],
-      '${AppInfo.appName}/${AppInfo.version}',
+      '${AppInfo.productName}/${AppInfo.version}',
     );
   });
 

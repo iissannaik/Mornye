@@ -399,7 +399,7 @@ class AppRemoteConfigService {
             uri,
             headers: {
               'Accept': 'application/json',
-              'User-Agent': '${AppInfo.appName}/${AppInfo.version}',
+              'User-Agent': '${AppInfo.productName}/${AppInfo.version}',
             },
           )
           .timeout(const Duration(seconds: 8));

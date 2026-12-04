@@ -34,7 +34,7 @@
 #define AppName "Mornye"
 #define AppExe "mornye.exe"
 #define AppUserModelId "com.zarz.mornye"
-#define AppUrl "https://github.com/mornyeapp/Mornye"
+#define AppUrl "https://iissannaik.github.io"
 
 #if Arch == "arm64"
   #define AllowedArchitectures "arm64"
@@ -46,20 +46,20 @@
 AppId={{0FFEA5B8-69C1-423B-B38E-1E521494A286}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName=Mornye+ {#AppVersion}
 AppPublisher=zarzet
 AppPublisherURL={#AppUrl}
-AppSupportURL={#AppUrl}/issues
-AppUpdatesURL=https://github.com/mornyeapp/Mornye-Desktop/releases
+AppSupportURL=https://github.com/iissannaik/Mornye/issues
+AppUpdatesURL=https://github.com/iissannaik/Mornye/releases
 VersionInfoVersion={#NumericVersion}
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} Setup
 PrivilegesRequired=lowest
-DefaultDirName={userpf}\{#AppName}
+DefaultDirName={userpf}\Mornye
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 ChangesAssociations=yes
-DefaultGroupName={#AppName}
+DefaultGroupName=Mornye+
 UsePreviousAppDir=yes
 ArchitecturesAllowed={#AllowedArchitectures}
 ArchitecturesInstallIn64BitMode={#AllowedArchitectures}
@@ -68,7 +68,7 @@ CloseApplications=force
 RestartApplications=no
 SetupIconFile=..\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
-UninstallDisplayName={#AppName}
+UninstallDisplayName=Mornye+
 WizardStyle=modern
 Compression=lzma2/ultra64
 LZMAUseSeparateProcess=yes
@@ -91,8 +91,8 @@ Type: filesandordirs; Name: "{app}\data"
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.lib,*.exp,*.ilk"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelId}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
+Name: "{autoprograms}\Mornye+"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelId}"
+Name: "{autodesktop}\Mornye+"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
 
 [Registry]
 ; Register an optional player. Never change the user's default or UserChoice.

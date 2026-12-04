@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mornye/constants/app_info.dart';
 
 /// The user agent sent with feed, chapter and episode requests.
-const podcastUserAgent = '${AppInfo.appName}/${AppInfo.version}';
+const podcastUserAgent = '${AppInfo.productName}/${AppInfo.version}';
 
 /// The first 16 hex digits of the SHA-1 of [value], the hash every podcast
 /// id is built from.

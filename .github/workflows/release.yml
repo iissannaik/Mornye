@@ -1105,7 +1105,7 @@ jobs:
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ needs.get-version.outputs.version }}
-          name: Mornye ${{ needs.get-version.outputs.version }}
+          name: Mornye+ ${{ needs.get-version.outputs.version }}
           body_path: /tmp/release_body.txt
           files: ./release/*
           draft: false
@@ -1383,7 +1383,7 @@ jobs:
 
           # Prepare message with changelog (HTML format)
           printf '%s\n' \
-            "<b>Mornye ${VERSION} Released!</b>" \
+            "<b>Mornye+ ${VERSION} Released!</b>" \
             "" \
             "<b>What's New:</b>" \
             "${CHANGELOG}" \
@@ -1407,7 +1407,7 @@ jobs:
             curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
               -F chat_id="${TELEGRAM_CHANNEL_ID}" \
               -F document=@"${ARM64_APK}" \
-              -F caption="Mornye ${VERSION} - arm64 (recommended)"
+              -F caption="Mornye+ ${VERSION} - arm64 (recommended)"
           fi
 
           if [ -f "$ARM32_APK" ]; then
@@ -1415,7 +1415,7 @@ jobs:
             curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
               -F chat_id="${TELEGRAM_CHANNEL_ID}" \
               -F document=@"${ARM32_APK}" \
-              -F caption="Mornye ${VERSION} - arm32"
+              -F caption="Mornye+ ${VERSION} - arm32"
           fi
 
           IOS_IPA=$(find ./release -name "*ios*.ipa" | head -1)
@@ -1424,7 +1424,7 @@ jobs:
             curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
               -F chat_id="${TELEGRAM_CHANNEL_ID}" \
               -F document=@"${IOS_IPA}" \
-              -F caption="Mornye ${VERSION} - iOS (unsigned, sideload required)"
+              -F caption="Mornye+ ${VERSION} - iOS (unsigned, sideload required)"
           fi
 
           echo "Telegram notification sent!"

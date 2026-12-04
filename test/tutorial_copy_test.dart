@@ -15,7 +15,7 @@ void main() {
           contains('Mornye'),
           reason: 'Unexpected app name for $locale',
         );
-        expect(strings.appName, 'Mornye', reason: 'App name for $locale');
+        expect(strings.appName, 'Mornye+', reason: 'App name for $locale');
         expect(
           setupTagline,
           isNot(contains('spotify')),
