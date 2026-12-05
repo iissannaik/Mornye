@@ -456,8 +456,6 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
               ],
             ),
 
-            const SliverToBoxAdapter(child: DataSettingsSection()),
-
             if (overview == null && !_isLoading && _loadError != null && form)
               SliverToBoxAdapter(
                 child: SettingsInfoCard(
@@ -681,6 +679,8 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                   ),
                 ],
               ),
+
+              const SliverToBoxAdapter(child: DataSettingsSection()),
 
               const NavBarSliverSpacer(),
             ],
