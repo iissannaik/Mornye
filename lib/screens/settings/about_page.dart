@@ -204,19 +204,10 @@ class AboutPage extends StatelessWidget {
               connected: true,
               children: [
                 _AboutSettingsItem(
-                  icon: Icons.telegram,
-                  title: context.l10n.aboutTelegramChannel,
-                  subtitle: context.l10n.aboutTelegramChannelSubtitle,
-                  onTap: () =>
-                      _launchUrl(context, 'https://t.me/mornyeupdates'),
-                  showDivider: true,
-                ),
-                _AboutSettingsItem(
-                  icon: Icons.forum_outlined,
-                  title: context.l10n.aboutTelegramChat,
-                  subtitle: context.l10n.aboutTelegramChatSubtitle,
-                  onTap: () =>
-                      _launchUrl(context, 'https://t.me/mornyecommunity'),
+                  icon: Icons.camera_alt_outlined,
+                  title: 'Instagram',
+                  subtitle: AppInfo.instagramHandle,
+                  onTap: () => _launchUrl(context, AppInfo.instagramUrl),
                   showDivider: false,
                 ),
               ],

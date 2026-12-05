@@ -21,6 +21,8 @@ class AppInfo {
   static const String mobileAuthor = 'zarzet';
   static const String maintainerName = 'Issan Naik';
   static const String maintainerGithub = 'iissannaik';
+  static const String instagramHandle = '@muntazir_issan';
+  static const String instagramUrl = 'https://instagram.com/muntazir_issan';
 
   static const String githubRepo = 'iissannaik/Mornye';
   static const String githubUrl = 'https://github.com/$githubRepo';

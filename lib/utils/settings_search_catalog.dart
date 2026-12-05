@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/services/spatial_audio.dart';
 import 'package:mornye/utils/android_tv.dart';
@@ -1404,16 +1405,10 @@ class SettingsSearchCatalog {
            keywords: const ['suggestion', 'idea'],
          ),
          SettingsSearchEntry(
-           icon: Icons.telegram,
-           title: l10n.aboutTelegramChannel,
-           subtitle: l10n.aboutTelegramChannelSubtitle,
-           keywords: const ['social'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.forum_outlined,
-           title: l10n.aboutTelegramChat,
-           subtitle: l10n.aboutTelegramChatSubtitle,
-           keywords: const ['community', 'support chat'],
+           icon: Icons.camera_alt_outlined,
+           title: 'Instagram',
+           subtitle: AppInfo.instagramHandle,
+           keywords: const ['social', 'instagram', 'muntazir'],
          ),
        ];
 
