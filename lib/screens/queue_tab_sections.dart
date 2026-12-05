@@ -74,6 +74,68 @@ extension _QueueTabSections on _QueueTabState {
     };
   }
 
+  /// The sort modes as fields with one direction, for the Sort by sheet. The
+  /// modes that do not apply to a page's list are left out.
+  List<SortByField> _sortFields(BuildContext context) {
+    final l10n = context.l10n;
+    final modes = _availableLibrarySortModes.toSet();
+    String field(String label) {
+      final cut = label.indexOf(' (');
+      return cut > 0 ? label.substring(0, cut) : label;
+    }
+
+    return [
+      if (modes.containsAll({'latest', 'oldest'}))
+        SortByField(
+          label: l10n.libraryRecentlyAdded,
+          ascendingMode: 'oldest',
+          descendingMode: 'latest',
+        ),
+      if (modes.containsAll({'size-asc', 'size-desc'}))
+        SortByField(
+          label: field(l10n.libraryFilterSortSizeLargest),
+          ascendingMode: 'size-asc',
+          descendingMode: 'size-desc',
+        ),
+      if (modes.containsAll({'a-z', 'z-a'}))
+        SortByField(
+          label: field(l10n.searchSortTitleAZ),
+          ascendingMode: 'a-z',
+          descendingMode: 'z-a',
+        ),
+      if (modes.containsAll({'artist-asc', 'artist-desc'}))
+        SortByField(
+          label: field(l10n.searchSortArtistAZ),
+          ascendingMode: 'artist-asc',
+          descendingMode: 'artist-desc',
+        ),
+      if (modes.containsAll({'album-asc', 'album-desc'}))
+        SortByField(
+          label: field(l10n.libraryFilterSortAlbumAsc),
+          ascendingMode: 'album-asc',
+          descendingMode: 'album-desc',
+        ),
+      if (modes.containsAll({'year-asc', 'year-desc'}))
+        SortByField(
+          label: field(l10n.libraryFilterSortYearAsc),
+          ascendingMode: 'year-asc',
+          descendingMode: 'year-desc',
+        ),
+      if (modes.containsAll({'release-newest', 'release-oldest'}))
+        SortByField(
+          label: field(l10n.searchSortDateNewest),
+          ascendingMode: 'release-oldest',
+          descendingMode: 'release-newest',
+        ),
+      if (modes.containsAll({'genre-asc', 'genre-desc'}))
+        SortByField(
+          label: field(l10n.libraryFilterSortGenreAsc),
+          ascendingMode: 'genre-asc',
+          descendingMode: 'genre-desc',
+        ),
+    ];
+  }
+
   /// Section label of [item] under the current sort, or null when the sort
   /// has no readable sections (genre and release dates are not loaded).
   String? _trackSectionLabel(BuildContext context, UnifiedLibraryItem item) {
@@ -377,53 +439,14 @@ extension _QueueTabSections on _QueueTabState {
     BuildContext? anchor,
   }) async {
     if (_showSortMenu(context, anchor: anchor)) return;
-    final selected = await _showLibraryOptionsSheet<String>(
-      context,
-      builder: (sheetContext, scrollController) => AppBottomSheet(
-        title: sheetContext.l10n.libraryFilterSort,
-        child: SingleChildScrollView(
-          controller: scrollController,
-          padding: EdgeInsets.only(bottom: sheetContext.tokens.gapLg),
-          child: SettingsGroup(
-            children: [
-              for (final mode in _availableLibrarySortModes)
-                if (sheetContext.isMornye)
-                  SettingsItem(
-                    title: _sortLabel(sheetContext, mode),
-                    selected: mode == _sortMode,
-                    trailing: mode == _sortMode
-                        ? AppIcon(
-                            Icons.check,
-                            color: Theme.of(sheetContext).colorScheme.primary,
-                          )
-                        : const SizedBox.shrink(),
-                    showDivider: mode != _availableLibrarySortModes.last,
-                    onTap: () => Navigator.pop(sheetContext, mode),
-                  )
-                else
-                  ListTile(
-                    dense: true,
-                    minTileHeight: sheetContext.tokens.minTouchTarget,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: sheetContext.tokens.rowPaddingH,
-                    ),
-                    titleTextStyle: Theme.of(sheetContext).textTheme.bodyLarge,
-                    title: Text(_sortLabel(sheetContext, mode)),
-                    selected: mode == _sortMode,
-                    trailing: mode == _sortMode
-                        ? AppIcon(
-                            Icons.check,
-                            color: Theme.of(sheetContext).colorScheme.primary,
-                          )
-                        : null,
-                    onTap: () => Navigator.pop(sheetContext, mode),
-                  ),
-            ],
-          ),
-        ),
-      ),
+    await showSortBySheet(
+      context: context,
+      useRootNavigator: true,
+      title: context.l10n.sortBy,
+      fields: _sortFields(context),
+      currentMode: _sortMode,
+      onChanged: _setSortMode,
     );
-    if (selected != null) _setSortMode(selected);
   }
 
   /// Albums | Singles switch at the top of the Albums page.

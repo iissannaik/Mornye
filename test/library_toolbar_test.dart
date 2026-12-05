@@ -469,7 +469,15 @@ void main() {
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
-        final choice = find.text(l10n.searchSortTitleAZ);
+        if (!mornye && !desktop) {
+          await tester.tap(find.text('ASC'));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 50));
+          }
+        }
+        final choice = find.text(
+          mornye || desktop ? l10n.searchSortTitleAZ : 'Title',
+        );
         await tester.ensureVisible(choice);
         await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(choice);
@@ -522,14 +530,18 @@ void main() {
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
-        if (mornye) {
-          await tester.ensureVisible(
-            find.text(l10n.libraryFilterSortSizeLargest),
-          );
+        if (mornye || desktop) {
+          if (mornye) {
+            await tester.ensureVisible(
+              find.text(l10n.libraryFilterSortSizeLargest),
+            );
+          }
+          expect(find.text(l10n.libraryFilterSortSizeLargest), findsOneWidget);
+          expect(find.text(l10n.libraryFilterSortSizeSmallest), findsOneWidget);
+          await tester.tap(find.text(l10n.libraryFilterSortSizeLargest));
+        } else {
+          await tester.tap(find.text('Size'));
         }
-        expect(find.text(l10n.libraryFilterSortSizeLargest), findsOneWidget);
-        expect(find.text(l10n.libraryFilterSortSizeSmallest), findsOneWidget);
-        await tester.tap(find.text(l10n.libraryFilterSortSizeLargest));
         if (mornye) {
           await tester.ensureVisible(find.text(l10n.libraryFilterApply));
           await tester.tap(find.text(l10n.libraryFilterApply));
@@ -646,7 +658,15 @@ void main() {
           for (var i = 0; i < 10; i++) {
             await tester.pump(const Duration(milliseconds: 50));
           }
-          final choice = find.text(label);
+          if (!mornye && !desktop && !newest) {
+            await tester.tap(find.text('ASC'));
+            for (var i = 0; i < 10; i++) {
+              await tester.pump(const Duration(milliseconds: 50));
+            }
+          }
+          final choice = find.text(
+            mornye || desktop ? label : 'Year',
+          );
           await tester.ensureVisible(choice);
           await tester.pump(const Duration(milliseconds: 300));
           await tester.tap(choice);

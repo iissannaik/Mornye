@@ -2510,6 +2510,10 @@
   "@searchSortTitle": {
     "description": "Bottom sheet title for search sort options"
   },
+  "sortBy": "Sort by",
+  "@sortBy": {
+    "description": "Title of the sheet that picks a field and an ascending or descending order"
+  },
   "searchSortDefault": "Default",
   "@searchSortDefault": {
     "description": "Sort option - default API order"

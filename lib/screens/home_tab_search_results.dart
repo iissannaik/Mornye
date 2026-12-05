@@ -198,30 +198,53 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
     }
   }
 
-  void _showSortOptions(ColorScheme colorScheme) {
-    showAppBottomSheet<void>(
+  /// A field's name without the direction the old menu put in its label.
+  String _sortFieldLabel(HomeSearchSortOption option) {
+    final label = _sortOptionLabel(option);
+    final cut = label.indexOf(' (');
+    return cut > 0 ? label.substring(0, cut) : label;
+  }
+
+  void _showSortOptions() {
+    final l10n = context.l10n;
+    showSortBySheet(
       context: context,
       useRootNavigator: true,
-      title: context.l10n.searchSortTitle,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: SettingsGroup(
-          children: [
-            for (final option in HomeSearchSortOption.values)
-              SettingsItem(
-                title: _sortOptionLabel(option),
-                selected: _searchSortOption == option,
-                showDivider: option != HomeSearchSortOption.values.last,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  if (_searchSortOption != option) {
-                    setState(() => _searchSortOption = option);
-                  }
-                },
-              ),
-          ],
+      title: l10n.sortBy,
+      currentMode: _searchSortOption.name,
+      fields: [
+        SortByField(
+          label: l10n.searchSortDefault,
+          ascendingMode: HomeSearchSortOption.defaultOrder.name,
+          descendingMode: HomeSearchSortOption.defaultOrder.name,
         ),
-      ),
+        SortByField(
+          label: _sortFieldLabel(HomeSearchSortOption.titleAsc),
+          ascendingMode: HomeSearchSortOption.titleAsc.name,
+          descendingMode: HomeSearchSortOption.titleDesc.name,
+        ),
+        SortByField(
+          label: _sortFieldLabel(HomeSearchSortOption.artistAsc),
+          ascendingMode: HomeSearchSortOption.artistAsc.name,
+          descendingMode: HomeSearchSortOption.artistDesc.name,
+        ),
+        SortByField(
+          label: _sortFieldLabel(HomeSearchSortOption.durationAsc),
+          ascendingMode: HomeSearchSortOption.durationAsc.name,
+          descendingMode: HomeSearchSortOption.durationDesc.name,
+        ),
+        SortByField(
+          label: _sortFieldLabel(HomeSearchSortOption.dateAsc),
+          ascendingMode: HomeSearchSortOption.dateAsc.name,
+          descendingMode: HomeSearchSortOption.dateDesc.name,
+        ),
+      ],
+      onChanged: (mode) {
+        final option = HomeSearchSortOption.values.byName(mode);
+        if (option != _searchSortOption) {
+          setState(() => _searchSortOption = option);
+        }
+      },
     );
   }
 
@@ -542,7 +565,7 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
               ToolButton(
                 icon: const AppIcon(Icons.sort),
                 label: sortLabel,
-                onPressed: (_) => _showSortOptions(colorScheme),
+                onPressed: (_) => _showSortOptions(),
               ),
             ?viewToggle,
           ],
@@ -551,7 +574,7 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
       if (mornye && showSortButton)
         ExpressiveButton(
           text: true,
-          onPressed: () => _showSortOptions(colorScheme),
+          onPressed: () => _showSortOptions(),
           style: TextButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 8),
           ),
