@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,7 +162,8 @@ class _TutorialScreenState extends ConsumerState<TutorialScreen> {
                       currentIndex: _currentPage,
                       icon: Icons.waving_hand_rounded,
                       title: l10n.tutorialWelcomeTitle,
-                      description: l10n.tutorialWelcomeDesc,
+                      description:
+                          '${l10n.tutorialWelcomeDesc}\n\n${l10n.tutorialMaintainerLine}',
                       content: _buildFeatureList(context, [
                         (
                           Icons.travel_explore_rounded,
@@ -427,11 +430,40 @@ class _InteractiveSearchExample extends StatefulWidget {
 }
 
 class _InteractiveSearchExampleState extends State<_InteractiveSearchExample> {
+  static const _demoQuery = 'Main Rahoon Ya Na Rahoon Song By Amaal Mallik';
+
   final TextEditingController _controller = TextEditingController();
   bool _showResult = false;
+  Timer? _typingTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _typingTimer = Timer(const Duration(milliseconds: 500), _typeDemoQuery);
+  }
+
+  void _typeDemoQuery() {
+    _typingTimer = Timer.periodic(const Duration(milliseconds: 65), (timer) {
+      final current = _controller.text;
+      if (current.length >= _demoQuery.length ||
+          !_demoQuery.startsWith(current)) {
+        timer.cancel();
+        return;
+      }
+
+      final nextLength = current.length + 1;
+      _controller.value = TextEditingValue(
+        text: _demoQuery.substring(0, nextLength),
+        selection: TextSelection.collapsed(offset: nextLength),
+      );
+      setState(() => _showResult = nextLength == _demoQuery.length);
+      if (nextLength == _demoQuery.length) timer.cancel();
+    });
+  }
 
   @override
   void dispose() {
+    _typingTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -463,8 +495,12 @@ class _InteractiveSearchExampleState extends State<_InteractiveSearchExample> {
             hintText: context.l10n.tutorialSearchHint,
             clearTooltip: context.l10n.dialogClear,
             samplesBackdrop: false,
-            onClear: () => setState(() => _showResult = false),
+            onClear: () {
+              _typingTimer?.cancel();
+              setState(() => _showResult = false);
+            },
             onChanged: (value) {
+              _typingTimer?.cancel();
               setState(() {
                 _showResult = value.isNotEmpty;
               });

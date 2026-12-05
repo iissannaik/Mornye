@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 class AppInfo {
-  static const String version = '5.5.0+1';
-  static const String buildNumber = '1';
+  static const String version = '5.5.0+2';
+  static const String buildNumber = '2';
 
   static const String gitCommit = String.fromEnvironment('GIT_COMMIT');
   static String get shortGitCommit =>
@@ -23,6 +23,8 @@ class AppInfo {
   static const String copyright = '© 2026 Zarz Eleutherius';
 
   static const String mobileAuthor = 'zarzet';
+  static const String maintainerName = 'Issan Naik';
+  static const String maintainerGithub = 'iissannaik';
 
   static const String githubRepo = 'iissannaik/Mornye';
   static const String githubUrl = 'https://github.com/$githubRepo';

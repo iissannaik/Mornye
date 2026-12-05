@@ -1,7 +1,7 @@
 name: mornye
 description: Mornye+, an extended edition of Mornye for music metadata and downloads
 publish_to: "none"
-version: 5.5.0+1
+version: 5.5.0+2
 
 environment:
   sdk: ^3.10.0

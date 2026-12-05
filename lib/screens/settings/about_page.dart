@@ -45,6 +45,12 @@ class AboutPage extends StatelessWidget {
               connected: true,
               children: [
                 _ContributorItem(
+                  name: AppInfo.maintainerName,
+                  description: 'Mornye+ maintainer',
+                  githubUsername: AppInfo.maintainerGithub,
+                  showDivider: true,
+                ),
+                _ContributorItem(
                   name: AppInfo.mobileAuthor,
                   description: context.l10n.aboutMobileDeveloper,
                   githubUsername: AppInfo.mobileAuthor,
@@ -387,7 +393,7 @@ class _AppHeaderCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Extended edition of Mornye',
+                'Extended edition · Maintained by ${AppInfo.maintainerName}',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: colorScheme.primary,
