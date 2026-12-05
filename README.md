@@ -14,9 +14,9 @@
 
 </div>
 
-**Mornye+** is an extended edition of Mornye, maintained in this fork. It keeps
-the existing app and package identifiers while using its own website and
-release listings.
+**Mornye+** is an extended edition of Mornye, maintained in this fork. Its
+Android package ID is `com.issan.mornye`, so it can be installed alongside the
+original app. It uses its own website and release listings.
 
 <p align="center">
   <a href="https://github.com/iissannaik/Mornye/releases/latest">
