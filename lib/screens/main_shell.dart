@@ -376,6 +376,7 @@ class _MainShellState extends ConsumerState<MainShell>
       if (!updateDialogShown) {
         await _checkAppAnnouncement();
       }
+      await _checkBirthdayWish();
     });
   }
 

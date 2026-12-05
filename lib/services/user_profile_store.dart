@@ -12,12 +12,14 @@ class UserProfile {
   const UserProfile({
     this.name = '',
     this.photoPath,
+    this.birthday,
     this.nameEditedMs,
     this.photoEditedMs,
   });
 
   final String name;
   final String? photoPath;
+  final DateTime? birthday;
 
   /// When the name and the photo were last set or removed, in Unix
   /// milliseconds, where known. Mornye Link dates an edit by them.
@@ -41,6 +43,7 @@ class UserProfileStore {
                : getApplicationDocumentsDirectory);
 
   static const _key = 'user_profile_v1';
+  static const _birthdayGreetingDateKey = 'user_profile_birthday_greeted_date_v1';
   final Future<SharedPreferences> Function() _preferences;
   final Future<Directory> Function() _documents;
 
@@ -57,12 +60,14 @@ class UserProfileStore {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final name = data['name'] as String? ?? '';
       final photo = data['photo'] as String? ?? '';
+      final birthday = DateTime.tryParse(data['birthday'] as String? ?? '');
       final nameEdited = _stamp(data['nameEdited']);
       final photoEdited = _stamp(data['photoEdited']);
       final stamp = RegExp(r'^avatar-(\d+)\.png$').firstMatch(photo);
       if (stamp == null) {
         return UserProfile(
           name: name,
+          birthday: birthday,
           nameEditedMs: nameEdited,
           photoEditedMs: photoEdited,
         );
@@ -71,6 +76,7 @@ class UserProfileStore {
       return UserProfile(
         name: name,
         photoPath: await file.exists() ? file.path : null,
+        birthday: birthday,
         nameEditedMs: nameEdited,
         // A photo saved before edit times were kept is dated by its file.
         photoEditedMs:
@@ -89,6 +95,8 @@ class UserProfileStore {
     required String name,
     Uint8List? photo,
     bool removePhoto = false,
+    DateTime? birthday,
+    bool clearBirthday = false,
     int? nameEditedMs,
     int? photoEditedMs,
   }) async {
@@ -109,6 +117,7 @@ class UserProfileStore {
       final updated = UserProfile(
         name: name.trim(),
         photoPath: path,
+        birthday: clearBirthday ? null : (birthday ?? previous.birthday),
         nameEditedMs:
             nameEditedMs ??
             (name.trim() == previous.name
@@ -125,6 +134,8 @@ class UserProfileStore {
         jsonEncode({
           'name': updated.name,
           'photo': path == null ? '' : p.basename(path),
+          if (updated.birthday != null)
+            'birthday': _dateOnly(updated.birthday!),
           'nameEdited': ?updated.nameEditedMs,
           'photoEdited': ?updated.photoEditedMs,
         }),
@@ -143,6 +154,25 @@ class UserProfileStore {
       rethrow;
     }
   }
+
+  Future<bool> claimBirthdayGreeting(DateTime now) async {
+    final profile = await read();
+    final birthday = profile.birthday;
+    if (birthday == null ||
+        birthday.month != now.month ||
+        birthday.day != now.day) {
+      return false;
+    }
+    final key = '${now.year}-${_dateOnly(birthday).substring(5)}';
+    final prefs = await _preferences();
+    if (prefs.getString(_birthdayGreetingDateKey) == key) return false;
+    return prefs.setString(_birthdayGreetingDateKey, key);
+  }
+
+  static String _dateOnly(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }
 
 /// Decode one frame and store a bounded PNG instead of retaining a picker temp

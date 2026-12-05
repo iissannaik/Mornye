@@ -35,6 +35,8 @@ class ProfileEditPage extends ConsumerStatefulWidget {
 class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   late final _name = TextEditingController(text: widget.profile.name);
   Uint8List? _photo;
+  DateTime? _birthday;
+  bool _clearBirthday = false;
   bool _removePhoto = false;
   bool _busy = false;
   bool _nameChanged = false;
@@ -42,12 +44,37 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   bool get _hasChanges =>
       _nameChanged ||
       _photo != null ||
-      (_removePhoto && widget.profile.photoPath != null);
+      (_removePhoto && widget.profile.photoPath != null) ||
+      _birthdayChanged;
+
+  bool get _birthdayChanged =>
+      _clearBirthday ||
+      _birthday?.year != widget.profile.birthday?.year ||
+      _birthday?.month != widget.profile.birthday?.month ||
+      _birthday?.day != widget.profile.birthday?.day;
 
   @override
   void initState() {
     super.initState();
+    _birthday = widget.profile.birthday;
     _name.addListener(_onNameChanged);
+  }
+
+  Future<void> _pickBirthday() async {
+    final today = DateTime.now();
+    final initial = _birthday ?? DateTime(today.year - 18, today.month, today.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isAfter(today) ? today : initial,
+      firstDate: DateTime(1900),
+      lastDate: today,
+      helpText: 'Select date of birth',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _birthday = DateTime(picked.year, picked.month, picked.day);
+      _clearBirthday = false;
+    });
   }
 
   @override
@@ -102,7 +129,13 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     try {
       await ref
           .read(userProfileProvider.notifier)
-          .save(name: _name.text, photo: _photo, removePhoto: _removePhoto);
+          .save(
+            name: _name.text,
+            photo: _photo,
+            removePhoto: _removePhoto,
+            birthday: _birthday,
+            clearBirthday: _clearBirthday,
+          );
       // Back to the profile. Opened as a pane's only route, it stays.
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -166,6 +199,34 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
             maxLength: 50,
             textCapitalization: TextCapitalization.words,
             onSubmitted: (_) => _busy ? null : _save(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SettingsFormTitledRow(
+          title: 'Date of birth',
+          enabled: !_busy,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              SettingsFormPushButton(
+                title: _birthday == null
+                    ? 'Choose date'
+                    : MaterialLocalizations.of(context)
+                        .formatMediumDate(_birthday!),
+                onPressed: _busy ? null : _pickBirthday,
+              ),
+              if (_birthday != null)
+                SettingsFormPushButton(
+                  title: 'Clear',
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _birthday = null;
+                          _clearBirthday = true;
+                        }),
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -266,6 +327,32 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                                 ),
                               ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SettingsGroup(
+                          children: [
+                            SettingsItem(
+                              icon: Icons.cake_outlined,
+                              title: 'Date of birth',
+                              subtitle: _birthday == null
+                                  ? 'Add your birthday for a yearly greeting.'
+                                  : MaterialLocalizations.of(context)
+                                      .formatMediumDate(_birthday!),
+                              trailing: const AppIcon(Icons.calendar_month_outlined),
+                              onTap: _busy ? null : _pickBirthday,
+                            ),
+                            if (_birthday != null)
+                              SettingsItem(
+                                title: 'Clear date of birth',
+                                trailing: const SizedBox.shrink(),
+                                onTap: _busy
+                                    ? null
+                                    : () => setState(() {
+                                        _birthday = null;
+                                        _clearBirthday = true;
+                                      }),
+                              ),
                           ],
                         ),
                         const SizedBox(height: 24),

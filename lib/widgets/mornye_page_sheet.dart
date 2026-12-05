@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDynamicColor, kCupertinoModalBarrierColor;
@@ -604,18 +605,28 @@ class _SheetHeaderDelegate extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => DecoratedBox(
-    // The scroll edge effect: content fades out as it passes under the
-    // controls, and nothing at rest is covered.
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0, 1 - MornyePageSheetHeader._bottom / extent, 1],
-        colors: [color, color, color.withValues(alpha: 0)],
+  ) => ClipRect(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      blendMode: BlendMode.src,
+      child: DecoratedBox(
+        // The scroll edge effect: content fades out as it passes under the
+        // controls, and nothing at rest is covered.
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0, 1 - MornyePageSheetHeader._bottom / extent, 1],
+            colors: [
+              color.withValues(alpha: 0.76),
+              color.withValues(alpha: 0.76),
+              color.withValues(alpha: 0),
+            ],
+          ),
+        ),
+        child: child,
       ),
     ),
-    child: child,
   );
 
   @override

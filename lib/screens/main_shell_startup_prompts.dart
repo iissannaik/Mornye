@@ -112,7 +112,7 @@ extension _MainShellStartupPrompts on _MainShellState {
         updateInfo.releasesBehind >= UpdateChecker.forceUpdateThreshold;
     if (!forced && !settings.checkForUpdates) return false;
 
-    showUpdateDialog(
+    await showUpdateDialog(
       context,
       updateInfo: updateInfo,
       forced: forced,
@@ -134,12 +134,42 @@ extension _MainShellStartupPrompts on _MainShellState {
     );
     if (announcement == null || !mounted) return;
 
-    showAppAnnouncementDialog(
+    await showAppAnnouncementDialog(
       context,
       announcement: announcement,
       onDismiss: () {
         remoteConfigService.markAnnouncementDismissed(announcement.id);
       },
+    );
+  }
+
+  Future<void> _checkBirthdayWish() async {
+    final now = DateTime.now();
+    final shouldShow = await ref
+        .read(userProfileStoreProvider)
+        .claimBirthdayGreeting(now);
+    if (!shouldShow || !mounted) return;
+
+    final profile = await ref.read(userProfileProvider.future);
+    if (!mounted) return;
+    final name = profile.name.trim();
+    await showAppDialog<void>(
+      context: context,
+      builder: (dialogContext) => AppAlertDialog(
+        icon: const AppIcon(Icons.cake_outlined),
+        title: Text(name.isEmpty ? 'Happy birthday!' : 'Happy birthday, $name!'),
+        content: const Text(
+          'Wishing you a wonderful day filled with great music and happy moments.',
+        ),
+        actions: [
+          AppDialogAction(
+            filled: true,
+            isDefault: true,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Thank you'),
+          ),
+        ],
+      ),
     );
   }
 

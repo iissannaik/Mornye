@@ -22,13 +22,21 @@ class UserProfileNotifier extends AsyncNotifier<UserProfile> {
     final photo = path == null
         ? null
         : await prepareProfilePhoto(await File(path).readAsBytes());
-    await save(name: profile.name, photo: photo, removePhoto: photo == null);
+    await save(
+      name: profile.name,
+      photo: photo,
+      removePhoto: photo == null,
+      birthday: profile.birthday,
+      clearBirthday: profile.birthday == null,
+    );
   }
 
   Future<void> save({
     required String name,
     Uint8List? photo,
     bool removePhoto = false,
+    DateTime? birthday,
+    bool clearBirthday = false,
     int? nameEditedMs,
     int? photoEditedMs,
   }) async {
@@ -39,6 +47,8 @@ class UserProfileNotifier extends AsyncNotifier<UserProfile> {
           name: name,
           photo: photo,
           removePhoto: removePhoto,
+          birthday: birthday,
+          clearBirthday: clearBirthday,
           nameEditedMs: nameEditedMs,
           photoEditedMs: photoEditedMs,
         );

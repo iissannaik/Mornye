@@ -35,6 +35,7 @@ import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
 import 'package:mornye/widgets/error_card.dart';
+import 'package:mornye/screens/settings/data_settings_section.dart';
 
 class CacheManagementPage extends ConsumerStatefulWidget {
   const CacheManagementPage({super.key});
@@ -454,6 +455,8 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                   ),
               ],
             ),
+
+            const SliverToBoxAdapter(child: DataSettingsSection()),
 
             if (overview == null && !_isLoading && _loadError != null && form)
               SliverToBoxAdapter(

@@ -284,6 +284,8 @@ class BackupService {
           if (profile != null)
             'profile': {
               'name': profile.name,
+              if (profile.birthday != null)
+                'birthday': profile.birthday!.toIso8601String(),
               if (photoPath != null) 'photo': _profilePhotoEntry,
             },
           if (collectionsJson != null || collections.isNotEmpty)
@@ -611,6 +613,9 @@ class BackupService {
               : UserProfile(
                   name: rawProfile['name'] as String,
                   photoPath: result['profile_photo_path'] as String?,
+                  birthday: DateTime.tryParse(
+                    rawProfile['birthday'] as String? ?? '',
+                  ),
                 ),
           history: const [],
           hasHistory: historyPath != null,
@@ -751,6 +756,7 @@ class BackupService {
         profile = UserProfile(
           name: rawProfile['name'] as String,
           photoPath: photoPath,
+          birthday: DateTime.tryParse(rawProfile['birthday'] as String? ?? ''),
         );
       }
 

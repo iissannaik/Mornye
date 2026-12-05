@@ -25,6 +25,7 @@ import 'package:mornye/widgets/app_search_field.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/sliver_layout_info_builder.dart';
 import 'package:mornye/utils/ordered_range_selection.dart';
+import 'package:mornye/screens/settings/data_settings_section.dart';
 
 part 'log_screen_widgets.dart';
 
@@ -430,6 +431,10 @@ class _LogScreenState extends State<LogScreen> {
               ),
 
               const SliverToBoxAdapter(child: AppCrashBanner(diagnostic: true)),
+              ...settingsSectionSlivers(
+                title: context.l10n.sectionDebug,
+                children: const [DetailedLoggingSetting()],
+              ),
               ...settingsSectionSlivers(
                 title: context.l10n.logFilterSection,
                 children: [

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
@@ -351,13 +352,26 @@ class AppSliverHeader extends StatelessWidget {
         toolbarHeight: 0,
         collapsedHeight: 0,
         pinned: true,
-        backgroundColor: colorScheme.surface,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
         flexibleSpace: ClipRect(
-          clipper: _BelowBand(MediaQuery.paddingOf(context).top),
           child: Stack(
+            fit: StackFit.expand,
             children: [
+              Positioned.fill(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  blendMode: BlendMode.src,
+                  child: ColoredBox(
+                    color: colorScheme.surface.withValues(alpha: 0.76),
+                  ),
+                ),
+              ),
+              ClipRect(
+                clipper: _BelowBand(MediaQuery.paddingOf(context).top),
+                child: Stack(
+                  children: [
               PositionedDirectional(
                 start: contentMargin,
                 end: titleEnd,
@@ -382,6 +396,9 @@ class AppSliverHeader extends StatelessWidget {
                 ),
               ),
               if (titleTrailing != null) trailingButton(1),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -392,7 +409,7 @@ class AppSliverHeader extends StatelessWidget {
       collapsedHeight: kToolbarHeight,
       floating: false,
       pinned: true,
-      backgroundColor: colorScheme.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leadingWidth: showLeading ? kToolbarHeight + edgeInset : null,
@@ -540,16 +557,31 @@ class AppSliverHeader extends StatelessWidget {
                     trailingButton(fontSize / tokens.headerExpandedTitleSize),
                   ],
                 );
-          if (context.isMornye) return bar;
-          // Collapsed expressive bars sit on a container tone, like a
-          // scrolled-under app bar, and fade back to the surface on expand.
-          return ColoredBox(
-            color: Color.lerp(
-              colorScheme.surfaceContainer,
-              colorScheme.surface,
-              expandRatio,
-            )!,
-            child: bar,
+          // Keep titles and controls sharp while the scrolling content blurs
+          // behind the same glass treatment used by the bottom navigation.
+          final surface = context.isMornye
+              ? colorScheme.surface
+              : Color.lerp(
+                  colorScheme.surfaceContainer,
+                  colorScheme.surface,
+                  expandRatio,
+                )!;
+          return ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    blendMode: BlendMode.src,
+                    child: ColoredBox(
+                      color: surface.withValues(alpha: 0.76),
+                    ),
+                  ),
+                ),
+                bar,
+              ],
+            ),
           );
         },
       ),
@@ -610,16 +642,26 @@ class _MornyeDesktopToolbar extends StatelessWidget {
     return SliverAppBar(
       pinned: true,
       toolbarHeight: height,
-      backgroundColor: band
-          ? Color.alphaBlend(
-              colorScheme.onSurface.withValues(alpha: 0.035),
-              colorScheme.surface,
-            )
-          : colorScheme.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       elevation: 0,
       automaticallyImplyLeading: false,
+      flexibleSpace: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          blendMode: BlendMode.src,
+          child: ColoredBox(
+            color: (band
+                    ? Color.alphaBlend(
+                        colorScheme.onSurface.withValues(alpha: 0.035),
+                        colorScheme.surface,
+                      )
+                    : colorScheme.surface)
+                .withValues(alpha: 0.76),
+          ),
+        ),
+      ),
       shape: band
           ? Border(
               bottom: BorderSide(
