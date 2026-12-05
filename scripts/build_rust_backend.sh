@@ -37,7 +37,7 @@ export LIBSQLITE3_FLAGS="${LIBSQLITE3_FLAGS:-} $BUNDLED_SQLITE_FLAGS"
 case "$(uname -s)" in
   Darwin)
     HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmornye_mobile.dylib"
-    # Keep cc-rs (QuickJS) and Rust compatible with the Swift host executable.
+    # Keep cc-rs (QuickJS) and Rust compatible with the host toolchain.
     export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
     ;;
   Linux) HOST_LIBRARY="$CARGO_TARGET_DIR/release/libmornye_mobile.so" ;;
