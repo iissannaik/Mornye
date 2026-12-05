@@ -8,7 +8,6 @@ import 'package:mornye/controllers/local_track_batch_actions.dart';
 import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/providers/deleted_library_files.dart';
 import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/song_leftovers_provider.dart';
 import 'package:mornye/services/batch_metadata_re_enrich.dart';
@@ -363,12 +362,6 @@ class LinkLibraryExecutor {
     sourceTrackIds: item.historyItem == null
         ? const {}
         : {item.historyItem!.id: ?item.historyItem!.spotifyId},
-    saveMotionArtwork: (local, metadata) => saveReEnrichedMotionArtwork(
-      container,
-      metadata: metadata,
-      albumName: local.albumName,
-      artistName: local.artistName,
-    ),
     beginPhase: () async {
       final settings = container.read(settingsProvider);
       await container

@@ -345,8 +345,6 @@ class _ReEnrichReviewContentState extends State<_ReEnrichReviewContent> {
         return context.l10n.editMetadataFieldCopyright;
       case 'cover_url':
         return context.l10n.editMetadataFieldCover;
-      case 'header_video':
-        return context.l10n.motionArtwork;
       case 'lyrics':
         return context.l10n.trackReEnrichFieldLyrics;
       default:

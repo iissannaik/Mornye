@@ -25,7 +25,6 @@ import 'package:mornye/services/music_player_service.dart'
 import 'package:mornye/services/song_analysis.dart';
 import 'package:mornye/services/spatial_audio.dart';
 import 'package:mornye/services/suggestion_outcomes.dart';
-import 'package:mornye/screens/listening_statistics_screen.dart';
 import 'package:mornye/screens/equalizer_screen.dart';
 import 'package:mornye/screens/settings/windows_dolby_setting_item.dart';
 import 'package:mornye/theme/app_tokens.dart';
@@ -35,7 +34,6 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/exclusive_output_labels.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/utils/usb_output_status_label.dart';
-import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
@@ -261,7 +259,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
         defaultTargetPlatform == TargetPlatform.linux;
     final macSpatialAudio = spatialAudioPlatform == SpatialAudioPlatform.macos;
     final colorScheme = Theme.of(context).colorScheme;
-    final coverStyle = settings.playerCoverStyleFor(mornye: context.isMornye);
     // The charging rule applies to Android's background sweep only.
     final chargingOption = settings.songAnalysis && Platform.isAndroid;
     final androidAudio =
@@ -657,31 +654,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
             ...settingsSectionSlivers(
               title: context.l10n.playerCoverStyle,
               children: [
-                for (final (style, icon, title, subtitle) in [
-                  (
-                    'default',
-                    Icons.crop_square,
-                    context.l10n.playerCoverStyleCard,
-                    context.l10n.playerCoverStyleDefaultDescription,
-                  ),
-                  (
-                    'fullscreen',
-                    Icons.fullscreen,
-                    context.l10n.playerCoverStyleFullScreen,
-                    context.l10n.playerCoverStyleFullScreenDescription,
-                  ),
-                ])
-                  SettingsItem(
-                    icon: icon,
-                    title: title,
-                    subtitle: subtitle,
-                    selected: coverStyle == style,
-                    trailing: SettingsChoiceMark(selected: coverStyle == style),
-                    onTap: () => ref
-                        .read(settingsProvider.notifier)
-                        .setPlayerCoverStyle(style),
-                    showDivider: true,
-                  ),
                 SettingsPercentSlider(
                   sliderKey: const ValueKey('player-cover-size-slider'),
                   title: context.l10n.playerCoverSize,
@@ -692,42 +664,10 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   max: maxPlayerCoverSize,
                   divisions: 10,
                   saved: settings.playerCoverSize,
-                  // A full screen cover has no card to size.
-                  enabled: coverStyle == 'default',
                   onCommitted: ref
                       .read(settingsProvider.notifier)
                       .setPlayerCoverSize,
                 ),
-                _CoverFadeChoice(
-                  fade: settings.playerCoverFade,
-                  // Motion artwork is full screen in Mornye with either style.
-                  enabled:
-                      coverStyle == 'fullscreen' ||
-                      (context.isMornye && settings.motionArtworkEnabled),
-                  onChanged: (fade) => ref
-                      .read(settingsProvider.notifier)
-                      .setPlayerCoverFade(fade),
-                ),
-                SettingsSwitchItem(
-                  icon: Icons.fit_screen_outlined,
-                  title: context.l10n.playerCoverWhole,
-                  subtitle: context.l10n.playerCoverWholeDescription,
-                  value: settings.playerCoverWhole,
-                  enabled: coverStyle == 'fullscreen',
-                  onChanged: (value) => ref
-                      .read(settingsProvider.notifier)
-                      .setPlayerCoverWhole(value),
-                ),
-                if (context.isMornye)
-                  SettingsSwitchItem(
-                    icon: Icons.blur_on,
-                    title: context.l10n.playerMovingBackground,
-                    subtitle: context.l10n.playerMovingBackgroundDescription,
-                    value: settings.playerMovingBackground,
-                    onChanged: (value) => ref
-                        .read(settingsProvider.notifier)
-                        .setPlayerMovingBackground(value),
-                  ),
                 SettingsSwitchItem(
                   icon: Icons.splitscreen_outlined,
                   title: context.l10n.landscapeLyricsArtwork,
@@ -774,50 +714,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                       .setCompactPlayer(value),
                   showDivider: false,
                 ),
-              ],
-            ),
-            ...settingsSectionSlivers(
-              title: context.l10n.motionArtwork,
-              children: [
-                SettingsSwitchItem(
-                  icon: Icons.motion_photos_on_outlined,
-                  title: context.l10n.motionArtwork,
-                  subtitle: context.l10n.motionArtworkDescription,
-                  value: settings.motionArtworkEnabled,
-                  onChanged: (value) => ref
-                      .read(settingsProvider.notifier)
-                      .setMotionArtworkEnabled(value),
-                  showDivider: context.isMornye && !isDesktopPlatform,
-                ),
-                // The desktop player sits in a side panel, where artwork
-                // has no screen to fill.
-                if (context.isMornye && !isDesktopPlatform) ...[
-                  SettingsSwitchItem(
-                    icon: Icons.fullscreen,
-                    title: context.l10n.motionArtworkFullScreen,
-                    subtitle: context.l10n.motionArtworkFullScreenDescription,
-                    value: settings.fullScreenMotionArtwork,
-                    enabled: settings.motionArtworkEnabled,
-                    onChanged: (value) => ref
-                        .read(settingsProvider.notifier)
-                        .setFullScreenMotionArtwork(value),
-                    showDivider: true,
-                  ),
-                  SettingsSwitchItem(
-                    icon: Icons.visibility_off_outlined,
-                    title: context.l10n.motionArtworkHideStatusBar,
-                    subtitle:
-                        context.l10n.motionArtworkHideStatusBarDescription,
-                    value: settings.hideStatusBarInFullScreenMotion,
-                    enabled:
-                        settings.motionArtworkEnabled &&
-                        settings.fullScreenMotionArtwork,
-                    onChanged: (value) => ref
-                        .read(settingsProvider.notifier)
-                        .setHideStatusBarInFullScreenMotion(value),
-                    showDivider: false,
-                  ),
-                ],
               ],
             ),
             if (Platform.isAndroid || Platform.isIOS || isDesktopPlatform) ...[
@@ -1085,23 +981,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
                   ],
                 ],
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-            ...settingsSectionSlivers(
-              title: context.l10n.listeningStats,
-              children: [
-                SettingsItem(
-                  icon: Icons.insights_outlined,
-                  title: context.l10n.listeningStats,
-                  subtitle: context.l10n.listeningStatsDescription,
-                  onTap: () => Navigator.of(context).push(
-                    slidePageRoute<void>(
-                      page: const ListeningStatisticsScreen(),
-                    ),
-                  ),
-                  showDivider: false,
-                ),
-              ],
-            ),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
           const NavBarSliverSpacer(),
@@ -1193,37 +1072,6 @@ class _HeadphoneResumeChoice extends StatelessWidget {
         'always': l10n.playbackHeadphonesAlways,
       },
       selected: mode,
-      enabled: enabled,
-      onChanged: onChanged,
-    );
-  }
-}
-
-/// How far up a full screen cover its fade reaches: short, medium or long.
-class _CoverFadeChoice extends StatelessWidget {
-  const _CoverFadeChoice({
-    required this.fade,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final String fade;
-  final bool enabled;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SettingsSegmentedRow(
-      icon: Icons.blur_linear,
-      title: l10n.playerCoverFade,
-      description: l10n.playerCoverFadeDescription,
-      labels: {
-        'short': l10n.playerCoverFadeShort,
-        'medium': l10n.playerCoverFadeMedium,
-        'long': l10n.playerCoverFadeLong,
-      },
-      selected: fade,
       enabled: enabled,
       onChanged: onChanged,
     );

@@ -1,6 +1,5 @@
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/services/library_database.dart';
-import 'package:mornye/utils/string_utils.dart';
 
 /// Field group keys understood by the native re-enrich backend.
 class ReEnrichFields {
@@ -264,15 +263,12 @@ const reEnrichReviewFields = {
   'label',
   'copyright',
   'cover_url',
-  'header_video',
   'lyrics',
 };
 
-/// The backend update field that writes the change to [field], or null for
-/// motion artwork, which is saved in app storage instead of the file.
+/// The backend update field that writes the change to [field].
 String? reEnrichUpdateField(String field) => switch (field) {
   'cover_url' => ReEnrichFields.cover,
-  'header_video' => null,
   _ => field,
 };
 
@@ -457,17 +453,6 @@ List<ReEnrichMetadataChange> buildReEnrichMetadataChanges(
         field: field,
         oldValue: oldValue,
         newValue: newValue,
-      ),
-    );
-  }
-  if (updateFields.contains(ReEnrichFields.cover) &&
-      normalizeRemoteHttpUrl(enrichedMetadata['header_video']?.toString()) !=
-          null) {
-    changes.add(
-      const ReEnrichMetadataChange(
-        field: 'header_video',
-        oldValue: '',
-        newValue: '__refresh_online__',
       ),
     );
   }

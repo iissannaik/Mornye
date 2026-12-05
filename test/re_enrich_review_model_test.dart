@@ -24,7 +24,6 @@ BatchReEnrichPreview _preview() {
     'track_number': 7,
     'total_tracks': 20,
     'cover_url': 'https://example.invalid/cover.jpg',
-    'header_video': 'https://example.invalid/motion.m3u8',
     'spotify_id': 'provider-a:track-1',
     'duration_ms': 180000,
   };
@@ -128,7 +127,6 @@ void main() {
         'total_tracks',
         'release_date',
         'cover_url',
-        'header_video',
         'lyrics',
       ],
     );
@@ -167,16 +165,6 @@ void main() {
         'spotify_id': 'provider-a:track-1',
         'duration_ms': 180000,
       });
-    });
-
-    test('motion artwork alone leaves nothing to write to the file', () {
-      final selected = _preview().selecting({'header_video'});
-      expect(selected.updateFields, isEmpty);
-      expect(
-        selected.enrichedMetadata['header_video'],
-        'https://example.invalid/motion.m3u8',
-      );
-      expect(selected.changes.single.field, 'header_video');
     });
 
     test('lyrics map to the lyrics field', () {

@@ -490,31 +490,6 @@ class SettingsSearchCatalog {
              keywords: const ['podcast', 'audiobook', 'resume'],
            ),
            SettingsSearchEntry(
-             icon: Icons.insights_outlined,
-             title: l10n.listeningStats,
-             subtitle: l10n.listeningStatsDescription,
-             keywords: const ['wrapped', 'statistics', 'listening', 'stats'],
-           ),
-           SettingsSearchEntry(
-             icon: Icons.motion_photos_on_outlined,
-             title: l10n.motionArtwork,
-             subtitle: l10n.motionArtworkDescription,
-             keywords: const ['canvas', 'video', 'animation'],
-           ),
-           if (!isDesktopPlatform)
-             SettingsSearchEntry(
-               icon: Icons.fullscreen,
-               title: l10n.motionArtworkFullScreen,
-               subtitle: l10n.motionArtworkFullScreenDescription,
-               keywords: const [
-                 'mornye',
-                 'immersive',
-                 'animated cover',
-                 'status bar',
-                 'layar penuh',
-               ],
-             ),
-           SettingsSearchEntry(
              icon: Icons.open_in_new,
              title: l10n.libraryExternalPlayer,
              subtitle: l10n.libraryExternalPlayerSubtitle,
@@ -561,48 +536,10 @@ class SettingsSearchCatalog {
              ],
            ),
            SettingsSearchEntry(
-             icon: Icons.fullscreen,
-             title: l10n.playerCoverStyle,
-             subtitle: l10n.playerCoverStyleFullScreenDescription,
-             keywords: const ['artwork', 'cover', 'full screen', 'immersive'],
-           ),
-           SettingsSearchEntry(
-             icon: Icons.blur_linear,
-             title: l10n.playerCoverFade,
-             subtitle: l10n.playerCoverFadeDescription,
-             keywords: const ['artwork', 'cover', 'blur', 'fade', 'gradient'],
-           ),
-           SettingsSearchEntry(
              icon: Icons.photo_size_select_large_outlined,
              title: l10n.playerCoverSize,
              subtitle: l10n.playerCoverSizeDescription,
              keywords: const ['artwork', 'cover', 'size', 'smaller', 'sampul'],
-           ),
-           SettingsSearchEntry(
-             icon: Icons.fit_screen_outlined,
-             title: l10n.playerCoverWhole,
-             subtitle: l10n.playerCoverWholeDescription,
-             keywords: const [
-               'artwork',
-               'cover',
-               'crop',
-               'cut',
-               'fit',
-               'square',
-             ],
-           ),
-           SettingsSearchEntry(
-             icon: Icons.blur_on,
-             title: l10n.playerMovingBackground,
-             subtitle: l10n.playerMovingBackgroundDescription,
-             keywords: const [
-               'mornye',
-               'animated background',
-               'fluid',
-               'blur',
-               'cover colours',
-               'latar',
-             ],
            ),
            SettingsSearchEntry(
              icon: Icons.splitscreen_outlined,
@@ -1141,12 +1078,6 @@ class SettingsSearchCatalog {
            title: l10n.downloadSaveFolderCover,
            subtitle: l10n.downloadSaveFolderCoverSubtitle,
            keywords: const ['folder.jpg', 'cover file', 'album art', 'artwork'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.motion_photos_on_outlined,
-           title: l10n.downloadSaveMotionArtwork,
-           subtitle: l10n.downloadSaveMotionArtworkSubtitle,
-           keywords: const ['cover.mp4', 'motion cover', 'video', 'animation'],
          ),
          SettingsSearchEntry(
            icon: Icons.library_music_outlined,

@@ -296,7 +296,6 @@ void main() {
 
     test('nothing for the file means no write', () async {
       var writes = 0;
-      final motion = <String>[];
       final runner = BatchReEnrichRunner(
         beginPhase: () async => const AppSettings(),
         undo: undo(),
@@ -304,33 +303,22 @@ void main() {
           writes++;
           return {'method': 'native'};
         },
-        saveMotionArtwork: (item, metadata) async =>
-            motion.add(metadata['header_video'].toString()),
       );
       final full = BatchReEnrichPreview(
         item: song(),
         updateFields: const [ReEnrichFields.cover],
-        enrichedMetadata: const {
-          'header_video': 'https://example.invalid/motion.m3u8',
-        },
-        changes: buildReEnrichMetadataChanges(
-          song(),
-          const {'header_video': 'https://example.invalid/motion.m3u8'},
-          const [ReEnrichFields.cover],
-        ),
+        enrichedMetadata: const {},
+        changes: const [],
       );
       expect(
         await runner.apply(
-          [
-            full.selecting({'header_video'}),
-          ],
+          [full],
           shouldStop: () => false,
           onProgress: (_, _) {},
         ),
         1,
       );
       expect(writes, 0);
-      expect(motion, ['https://example.invalid/motion.m3u8']);
       expect(runner.undoSources, isEmpty);
     });
 

@@ -235,6 +235,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                   onChanged: ref
                       .read(settingsProvider.notifier)
                       .setSaveFolderCover,
+                  showDivider: !settings.saveFolderCover,
                 ),
                 if (settings.saveFolderCover)
                   SettingsChoiceItem<int>(
@@ -266,17 +267,8 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
                     onSelected: ref
                         .read(settingsProvider.notifier)
                         .setFolderCoverMaxDimension,
+                    showDivider: false,
                   ),
-                SettingsSwitchItem(
-                  icon: Icons.motion_photos_on_outlined,
-                  title: context.l10n.downloadSaveMotionArtwork,
-                  subtitle: context.l10n.downloadSaveMotionArtworkSubtitle,
-                  value: settings.saveMotionArtworkFile,
-                  onChanged: ref
-                      .read(settingsProvider.notifier)
-                      .setSaveMotionArtworkFile,
-                  showDivider: false,
-                ),
               ],
             ),
 

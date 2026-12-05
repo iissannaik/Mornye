@@ -1008,7 +1008,6 @@ extension _TrackMetadataLyricsAndSaving on _TrackMetadataScreenState {
     if (!_fileExists) return;
 
     try {
-      final container = ProviderScope.containerOf(context, listen: false);
       final settings = ref.read(settingsProvider);
       final artistTagMode = settings.artistTagMode;
       final messenger = ScaffoldMessenger.of(context);
@@ -1089,12 +1088,6 @@ extension _TrackMetadataLyricsAndSaving on _TrackMetadataScreenState {
       // the Library's re-enrich path, which saves the song's previous state.
       final runner = BatchReEnrichRunner(
         sourceTrackIds: {item.id: ?_spotifyId},
-        saveMotionArtwork: (item, metadata) => saveReEnrichedMotionArtwork(
-          container,
-          metadata: metadata,
-          albumName: item.albumName,
-          artistName: item.artistName,
-        ),
         beginPhase: () async {
           final settings = ref.read(settingsProvider);
           await ref

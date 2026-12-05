@@ -49,8 +49,7 @@ extension _DownloadQueueFinalization on DownloadQueueNotifier {
   );
 
   /// Saves what a finished download keeps beside the song: the album's cover
-  /// file and its animated cover. The arguments are those of
-  /// [_saveDownloadedMotionArtwork].
+  /// file.
   Future<void> _saveDownloadedAlbumFiles(
     Ref ref,
     DownloadItem item,
@@ -62,32 +61,18 @@ extension _DownloadQueueFinalization on DownloadQueueNotifier {
     String? treeUri,
     String? relativeDir,
     Track? folderTrack,
-  }) => Future.wait([
-    _saveDownloadedFolderCover(
-      ref,
-      item,
-      track,
-      result,
-      settings: settings,
-      quality: quality,
-      filePath: filePath,
-      treeUri: treeUri,
-      relativeDir: relativeDir,
-      folderTrack: folderTrack,
-    ),
-    _saveDownloadedMotionArtwork(
-      ref,
-      item,
-      track,
-      result,
-      settings: settings,
-      quality: quality,
-      filePath: filePath,
-      treeUri: treeUri,
-      relativeDir: relativeDir,
-      folderTrack: folderTrack,
-    ),
-  ]);
+  }) => _saveDownloadedFolderCover(
+    ref,
+    item,
+    track,
+    result,
+    settings: settings,
+    quality: quality,
+    filePath: filePath,
+    treeUri: treeUri,
+    relativeDir: relativeDir,
+    folderTrack: folderTrack,
+  );
 
   /// Saves the album's cover as `folder.jpg` beside [filePath] when the
   /// settings ask and the song sits in the album's own folder.
@@ -132,81 +117,6 @@ extension _DownloadQueueFinalization on DownloadQueueNotifier {
       if (saved) _log.i('Cover saved to the album folder');
     } catch (error) {
       _log.w('Optional folder cover was not saved: ${error.runtimeType}');
-    }
-  }
-
-  /// Saves the album's animated cover for the player and, when the settings
-  /// ask, as `cover.mp4` beside [filePath] in the album's own folder: an
-  /// Android document there needs [treeUri] and [relativeDir]. The folder
-  /// was planned from [folderTrack], when it differs from [track].
-  Future<void> _saveDownloadedMotionArtwork(
-    Ref ref,
-    DownloadItem item,
-    Track track,
-    Map<String, dynamic> result, {
-    required AppSettings settings,
-    required String quality,
-    String? filePath,
-    String? treeUri,
-    String? relativeDir,
-    Track? folderTrack,
-  }) async {
-    // Store independently of history preferences and the selected UI theme.
-    // A later switch to Mornye must still work without network access.
-    try {
-      final album = (
-        album:
-            _resolveMetadataText(
-              track.albumName,
-              result['album']?.toString(),
-            ) ??
-            item.track.albumName,
-        artist:
-            _resolveMetadataText(
-              track.artistName,
-              result['artist']?.toString(),
-            ) ??
-            item.track.artistName,
-      );
-      final store = ref.read(motionArtworkStoreProvider);
-      final artwork = await store.save(
-        album,
-        resolveSource: () => resolveDownloadMotionArtworkSource(
-          original: item.track,
-          downloaded: track,
-          result: result,
-          getMetadata: PlatformBridge.getProviderMetadata,
-        ),
-      );
-      if (artwork != null && ref.mounted) {
-        ref.invalidate(playerMotionArtworkProvider(album));
-      }
-      if (artwork == null ||
-          filePath == null ||
-          !settings.saveMotionArtworkFile ||
-          !ref.mounted ||
-          !await _holdsAlbumFiles(
-            folderTrack ?? track,
-            item,
-            settings,
-            quality,
-            filePath: filePath,
-            relativeDir: relativeDir,
-          ) ||
-          !ref.mounted) {
-        return;
-      }
-      final saved = await ref
-          .read(motionArtworkFolderProvider)
-          .save(
-            File.fromUri(Uri.parse(artwork.source)),
-            song: filePath,
-            treeUri: treeUri,
-            relativeDir: relativeDir,
-          );
-      if (saved) _log.i('Animated cover saved to the album folder');
-    } catch (error) {
-      _log.w('Optional motion artwork was not saved: ${error.runtimeType}');
     }
   }
 

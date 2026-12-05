@@ -759,6 +759,10 @@ void main() {
     );
     mediaItems.add(item('first'));
     await settlePlayer(tester);
+    ProviderScope.containerOf(
+      tester.element(find.byType(NowPlayingScreen)),
+    ).read(settingsProvider.notifier).setPlayerCoverStyle('fullscreen');
+    await settlePlayer(tester);
 
     final backdropArtwork = find.descendant(
       of: find.byType(MaterialPlayerBackdrop),
@@ -868,6 +872,10 @@ void main() {
       motionArtworkOf: (_) => MotionArtwork(video),
     );
     mediaItems.add(item('first'));
+    await settlePlayer(tester);
+    ProviderScope.containerOf(
+      tester.element(find.byType(NowPlayingScreen)),
+    ).read(settingsProvider.notifier).setPlayerCoverStyle('fullscreen');
     await settlePlayer(tester);
     Scaffold player() => tester.widget<Scaffold>(
       find

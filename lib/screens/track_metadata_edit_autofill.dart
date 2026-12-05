@@ -411,7 +411,6 @@ extension _EditMetadataSheetAutoFill on _EditMetadataSheetState {
             _selectedCoverPath = coverPath;
             _selectedCoverTempDir = coverTempDir;
             _selectedCoverName = EditMetadataSheet._onlineCoverSentinel;
-            _selectedMotionArtworkUrl = preview.headerVideoUrl;
             if (coverDetails != null) {
               _coverDetails[coverPath] = coverDetails;
             } else {

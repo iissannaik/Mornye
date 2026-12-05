@@ -20,10 +20,10 @@ LibraryLayout libraryLayoutFromJson(Object? value) => value is Map
     ? LibraryLayout.fromJson(Map<String, dynamic>.from(value))
     : const LibraryLayout();
 
-/// 'default' (a card) or 'fullscreen' once chosen, else empty for the app
-/// style's own ([AppSettings.playerCoverStyleFor]).
+/// Only the card cover remains; a full screen choice saved by an older build
+/// reads as unchosen so that it falls back to the card.
 String playerCoverStyleFromJson(Object? value) =>
-    value == 'default' || value == 'fullscreen' ? value as String : '';
+    value == 'default' ? value as String : '';
 
 /// How far up a full screen cover its fade reaches: 'short', 'medium' or
 /// 'long'.
@@ -891,14 +891,10 @@ class AppSettings {
       ? StartupTab.home
       : startupTab;
 
-  /// The cover art style the player shows: the one chosen, else the app
-  /// style's own, full screen in Material and a card in Mornye.
+  /// The cover art style the player shows. The app keeps the card cover; a
+  /// full screen choice saved by an older build reads as unchosen.
   String playerCoverStyleFor({required bool mornye}) =>
-      playerCoverStyle.isNotEmpty
-      ? playerCoverStyle
-      : mornye
-      ? 'default'
-      : 'fullscreen';
+      playerCoverStyle.isNotEmpty ? playerCoverStyle : 'default';
 
   bool shouldAutoHideLyricsControls({required bool accessibleNavigation}) =>
       autoHideLyricsControls &&

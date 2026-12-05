@@ -11,7 +11,6 @@ import 'package:mornye/providers/deleted_library_files.dart';
 import 'package:mornye/providers/download_queue_provider.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/player_motion_artwork_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/song_leftovers_provider.dart';
 import 'package:mornye/services/batch_metadata_re_enrich.dart';
@@ -360,16 +359,9 @@ Future<void> _reEnrichLocalTracks(
     return;
   }
 
-  final artworkContainer = ProviderScope.containerOf(context, listen: false);
   final runner = BatchReEnrichRunner(
     undo: undo,
     sourceTrackIds: sourceTrackIds,
-    saveMotionArtwork: (item, metadata) => saveReEnrichedMotionArtwork(
-      artworkContainer,
-      metadata: metadata,
-      albumName: item.albumName,
-      artistName: item.artistName,
-    ),
     beginPhase: () async {
       final settings = ref.read(settingsProvider);
       await ref
@@ -635,11 +627,6 @@ class BatchReEnrichRunner {
     required String artistTagMode,
   })
   applyFfmpeg;
-  final Future<void> Function(
-    LocalLibraryItem item,
-    Map<String, dynamic> metadata,
-  )?
-  saveMotionArtwork;
 
   /// The metadata editor's save, which writes a preview with a picked cover.
   final Future<MetadataSaveResult> Function(MetadataSaveRequest request)
@@ -662,7 +649,6 @@ class BatchReEnrichRunner {
     this.reEnrich = PlatformBridge.reEnrichFile,
     this.writeSidecar = writeReEnrichSidecarLrc,
     this.applyFfmpeg = applyFfmpegReEnrichResult,
-    this.saveMotionArtwork,
     this.saveMetadata = _saveWithEditor,
     ReEnrichUndo? undo,
   }) : undo = undo ?? ReEnrichUndo.instance,
@@ -804,9 +790,9 @@ class BatchReEnrichRunner {
 
       try {
         final source = preview.item.filePath;
-        // A review can keep only what the file does not hold, such as motion
-        // artwork. Nothing is written then: the backend reads an empty field
-        // list as every field.
+        // A review can keep only metadata that is not written to the file.
+        // Nothing is written then: the backend reads an empty field list as
+        // every field.
         final applied = preview.updateFields.isEmpty
             ? (written: true, result: const <String, dynamic>{})
             : source.startsWith('network://')
@@ -835,7 +821,6 @@ class BatchReEnrichRunner {
               )) {
             undoSources.add(source);
           }
-          await _saveMotionArtwork(preview, applied.result);
           onResult?.call(applied.result);
         } else {
           onFailed?.call(preview.item, applied.result['error']);
@@ -948,27 +933,6 @@ class BatchReEnrichRunner {
         'error': saved.error ?? saved.failure!.name,
       },
     );
-  }
-
-  Future<void> _saveMotionArtwork(
-    BatchReEnrichPreview preview,
-    Map<String, dynamic> result,
-  ) async {
-    // Listed only with the cover; a review can keep it without the cover.
-    if (!preview.changes.any((change) => change.field == 'header_video')) {
-      return;
-    }
-    final applied = result['enriched_metadata'];
-    try {
-      await saveMotionArtwork?.call(preview.item, {
-        ...preview.enrichedMetadata,
-        if (applied is Map<String, dynamic>) ...applied,
-      });
-    } catch (error) {
-      _reEnrichLog.w(
-        'Optional artwork save failed for ${preview.item.id}: $error',
-      );
-    }
   }
 }
 
