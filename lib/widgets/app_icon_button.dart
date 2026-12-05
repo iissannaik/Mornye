@@ -104,6 +104,22 @@ class AppIconButton extends StatelessWidget {
         isSelected: isSelected,
       );
     }
+    final enabledColor = color;
+    final foreground =
+        style?.foregroundColor ??
+        (enabledColor == null
+            ? null
+            : WidgetStateProperty.resolveWith<Color?>(
+                (states) =>
+                    states.contains(WidgetState.disabled) ? null : enabledColor,
+              ));
+    // A circular press highlight, as on the Donate page's copy action. Derive
+    // it from the icon so it stays visible on both light and dark surfaces and
+    // over the player's cover.
+    final pressColor = enabledColor ?? Theme.of(context).colorScheme.onSurface;
+    final overlay =
+        style?.overlayColor ??
+        WidgetStateProperty.all(pressColor.withValues(alpha: 0.16));
     if (!materialExpressiveEnabled(context) || _keepsMaterialLayout) {
       return switch (_variant) {
         _AppIconButtonVariant.standard => IconButton(
@@ -114,7 +130,8 @@ class AppIconButton extends StatelessWidget {
           color: color,
           iconSize: iconSize,
           isSelected: isSelected,
-          style: style,
+          style: style?.copyWith(overlayColor: overlay) ??
+              ButtonStyle(overlayColor: overlay),
           padding: padding,
           constraints: constraints,
           visualDensity: visualDensity,
@@ -127,7 +144,8 @@ class AppIconButton extends StatelessWidget {
           color: color,
           iconSize: iconSize,
           isSelected: isSelected,
-          style: style,
+          style: style?.copyWith(overlayColor: overlay) ??
+              ButtonStyle(overlayColor: overlay),
           padding: padding,
           constraints: constraints,
           visualDensity: visualDensity,
@@ -140,22 +158,14 @@ class AppIconButton extends StatelessWidget {
           color: color,
           iconSize: iconSize,
           isSelected: isSelected,
-          style: style,
+          style: style?.copyWith(overlayColor: overlay) ??
+              ButtonStyle(overlayColor: overlay),
           padding: padding,
           constraints: constraints,
           visualDensity: visualDensity,
         ),
       };
     }
-    final enabledColor = color;
-    final foreground =
-        style?.foregroundColor ??
-        (enabledColor == null
-            ? null
-            : WidgetStateProperty.resolveWith<Color?>(
-                (states) =>
-                    states.contains(WidgetState.disabled) ? null : enabledColor,
-              ));
     Widget sized(Widget icon) => iconSize == null
         ? icon
         : IconTheme.merge(
@@ -180,7 +190,7 @@ class AppIconButton extends StatelessWidget {
           decoration: M3EIconButtonDecoration(
             foregroundColor: foreground,
             backgroundColor: style?.backgroundColor,
-            overlayColor: style?.overlayColor,
+            overlayColor: overlay,
             side: style?.side,
           ),
         ),

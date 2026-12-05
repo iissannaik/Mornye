@@ -34,6 +34,19 @@ Color _donateCardColor(BuildContext context) {
   );
 }
 
+/// The maintainer's own UPI lives apart from the original developer's links.
+bool _isMaintainerMethod(DonateMethod method) =>
+    method.id == DonateConfig.localUpi.id ||
+    method.walletAddress == DonateConfig.localUpi.walletAddress;
+
+List<DonateMethod> _maintainerMethods(DonateConfig config) =>
+    config.methods.where(_isMaintainerMethod).toList(growable: false);
+
+List<DonateMethod> _originalMethods(DonateConfig config) =>
+    config.methods.where((method) => !_isMaintainerMethod(method)).toList(
+      growable: false,
+    );
+
 class DonatePage extends StatefulWidget {
   final AppRemoteConfigService? remoteConfigService;
 
@@ -104,14 +117,30 @@ class _DonatePageState extends State<DonatePage> {
                 const SettingsItem(
                   title: 'Donation links are currently unavailable.',
                 )
-              else
-                for (final method in _config.methods)
+              else ...[
+                Text(
+                  'Maintainer',
+                  style: note?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                for (final method in _maintainerMethods(_config))
                   _DonateMethodItem(
                     method: method,
                     colorScheme: theme.colorScheme,
                   ),
+              ],
             ],
           ),
+          if (_config.enabled && _originalMethods(_config).isNotEmpty)
+            ...settingsSectionSlivers(
+              title: 'Original developer',
+              children: [
+                for (final method in _originalMethods(_config))
+                  _DonateMethodItem(
+                    method: method,
+                    colorScheme: theme.colorScheme,
+                  ),
+              ],
+            ),
           ...settingsSectionSlivers(
             title: 'Recent Supporters',
             children: [
@@ -175,7 +204,24 @@ class _DonatePageState extends State<DonatePage> {
                       _MonthlyDonationGoalCard(goal: monthlyGoal),
                       const SizedBox(height: 16),
                     ],
-                    _DonateLinksCard(colorScheme: colorScheme, config: _config),
+                    _DonateLinksCard(
+                      colorScheme: colorScheme,
+                      config: _config,
+                      title: _config.title,
+                      caption: 'Maintainer',
+                      methods: _maintainerMethods(_config),
+                    ),
+                    if (_config.enabled &&
+                        _originalMethods(_config).isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _DonateLinksCard(
+                        colorScheme: colorScheme,
+                        config: _config,
+                        title: _config.title,
+                        caption: 'Original developer',
+                        methods: _originalMethods(_config),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     _RecentSupportersCard(supporters: _config.supporters),
                     const SizedBox(height: 16),
@@ -346,8 +392,17 @@ class _MonthlyDonationGoalCard extends StatelessWidget {
 class _DonateLinksCard extends StatelessWidget {
   final ColorScheme colorScheme;
   final DonateConfig config;
+  final String title;
+  final String? caption;
+  final List<DonateMethod> methods;
 
-  const _DonateLinksCard({required this.colorScheme, required this.config});
+  const _DonateLinksCard({
+    required this.colorScheme,
+    required this.config,
+    required this.title,
+    required this.methods,
+    this.caption,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -365,13 +420,23 @@ class _DonateLinksCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
             child: Text(
-              config.title,
+              title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
               ),
             ),
           ),
+          if (caption != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Text(
+                caption!,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           // Material groups rows by the card alone; dividers are Mornye's.
           if (context.isMornye)
             Divider(
@@ -390,12 +455,12 @@ class _DonateLinksCard extends StatelessWidget {
               ),
             )
           else
-            for (var index = 0; index < config.methods.length; index++) ...[
+            for (var index = 0; index < methods.length; index++) ...[
               _DonateMethodItem(
-                method: config.methods[index],
+                method: methods[index],
                 colorScheme: colorScheme,
               ),
-              if (context.isMornye && index < config.methods.length - 1)
+              if (context.isMornye && index < methods.length - 1)
                 Divider(
                   height: 1,
                   thickness: 1,
@@ -588,8 +653,11 @@ class _DonateMethodItem extends StatelessWidget {
         child: InkResponse(
           onTap: () => _copyAddress(context),
           radius: 24,
-          child: Padding(
-            padding: const EdgeInsets.all(15),
+          // No extra padding: the icon lines up with the plain trailing
+          // icons on the other rows.
+          child: SizedBox(
+            width: 18,
+            height: 18,
             child: AppIcon(
               Icons.copy_rounded,
               size: 18,
