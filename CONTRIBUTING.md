@@ -240,13 +240,6 @@ and the generated bindings to the same source set.
 | `PlayerWidget*.kt`, `DownloadQueueWidgetProvider.kt` | Home-screen widgets |
 | `CoreBackend.kt`; `SelectedCoreBackend.kt`, `RustCoreBackendApplication.kt`, `NativeDataJobs.kt` | The `CoreBackend` interface and its Rust implementation `RustCoreBackend`, which maps method names to UniFFI calls |
 
-iOS code lives in `ios/Runner/`: `AppDelegate.swift` (backend channel,
-`handleMethodCall` and its `osMethods` set, progress EventChannels, background
-tasks), `CoreBackend.swift` (Rust calls through `MornyeBackend`,
-`invokeApplication`), and smaller bridges such as `PlayerWidgetBridge.swift`
-and `ConcertCalendarBridge.swift`. The WidgetKit extension is in
-`ios/PlayerWidget/`.
-
 ## Where Each Feature Lives
 
 Dart paths are under `lib/`, Rust paths under `rust_backend/crates/`, and
@@ -254,17 +247,17 @@ Kotlin files in the Android folders above.
 
 | Feature | Dart | Rust | Native |
 | --- | --- | --- | --- |
-| Search and URL import | `providers/track_provider.dart` (`TrackNotifier`), `controllers/home_search_logic.dart` | `extensions/src/backend/provider_metadata.rs`, `mobile/src/metadata.rs` | `RustCoreBackendApplication.kt`, `CoreBackend.swift` |
+| Search and URL import | `providers/track_provider.dart` (`TrackNotifier`), `controllers/home_search_logic.dart` | `extensions/src/backend/provider_metadata.rs`, `mobile/src/metadata.rs` | `RustCoreBackendApplication.kt` |
 | Download | `providers/download_queue_provider.dart` and its `download_queue_provider_*.dart` parts, `services/download_request_payload.dart` | `extensions/src/backend/downloads.rs`, `mobile/src/manager.rs` | `DownloadService.kt`, `SafDownloadHandler.kt`, `NativeDownloadFinalizer.kt` |
 | Queue persistence and history | `services/download_queue_persistence.dart`, `providers/download_history_provider.dart`, `services/history_database.dart`, `services/history_schema.dart` | none | `NativeHistoryStore.kt`, `NativeFinalizerHistory.kt`, `DownloadServiceSnapshot.kt` |
 | Local library scan | `providers/local_library_provider.dart` and its `local_library_provider_*.dart` parts, `services/library_database.dart` | `extensions/src/backend/library/scan.rs`, `mobile/src/tags.rs`, `mobile/src/native_library.rs` | `MainActivityLibraryScanCalls.kt`; SAF trees in `MainActivitySafScan.kt` and the `Saf*.kt` files |
 | Playback and queue | `providers/playback_provider.dart`, `providers/music_player_provider.dart`, `services/music_player_service.dart` (automix and autoplay parts), `services/music_player_runtime.dart`, `services/music_playback_deck.dart` | AutoMix analysis: `core/src/native_audio_analysis.rs` via `mobile/src/data_jobs.rs` | `UsbBitPerfectPlugin.kt`; forks in `third_party/audio_service`, `third_party/audioplayers_android`, `third_party/audioplayers_darwin` |
-| Lyrics | `utils/lyrics_parser.dart`, `utils/lyrics_metadata_helper.dart`, `controllers/player_metadata_controller.dart` | `providers/src/lyrics/`, `core/src/lyrics/`, `extensions/src/lyrics.rs`, `mobile/src/lyrics.rs`, `mobile/src/native_lyrics.rs` | `SelectedCoreBackend.kt`, `CoreBackend.swift` |
+| Lyrics | `utils/lyrics_parser.dart`, `utils/lyrics_metadata_helper.dart`, `controllers/player_metadata_controller.dart` | `providers/src/lyrics/`, `core/src/lyrics/`, `extensions/src/lyrics.rs`, `mobile/src/lyrics.rs`, `mobile/src/native_lyrics.rs` | `SelectedCoreBackend.kt` |
 | Metadata editing and conversion | `controllers/metadata_editor_controller.dart`, `screens/track_metadata_edit_sheet.dart`, `screens/track_metadata_convert.dart`, `services/ffmpeg_service.dart` (FFmpeg Kit through `services/ffmpeg_support.dart`) | `core/src/tags/`, `extensions/src/backend/tags.rs`, `mobile/src/tags.rs` | `MainActivityMetadataCalls.kt` |
-| Extensions and repository | `providers/extension_provider.dart`, `providers/repo_provider.dart`, `models/extension.dart`, `screens/settings/extensions_page.dart`, `screens/repo_tab.dart` | `extensions/src/manifest.rs`, `extensions/src/runtime.rs`, `extensions/src/manager/`, `extensions/src/repository/`, `mobile/src/extensions.rs`, `mobile/src/repository.rs` | `RustCoreBackendApplication.kt`, `ExtensionAuthCallbacks.kt`, `MainActivityExtensionIntents.kt`, `ExtensionCallbackParser.swift` |
+| Extensions and repository | `providers/extension_provider.dart`, `providers/repo_provider.dart`, `models/extension.dart`, `screens/settings/extensions_page.dart`, `screens/repo_tab.dart` | `extensions/src/manifest.rs`, `extensions/src/runtime.rs`, `extensions/src/manager/`, `extensions/src/repository/`, `mobile/src/extensions.rs`, `mobile/src/repository.rs` | `RustCoreBackendApplication.kt`, `ExtensionAuthCallbacks.kt`, `MainActivityExtensionIntents.kt` |
 | Settings | `providers/settings_provider.dart`, `models/settings.dart`, `screens/settings/`, `utils/settings_search_catalog.dart` | none; values the backend needs are pushed by the `_sync*ToBackend` methods of `SettingsNotifier` | none |
 | Statistics and Rewind | `providers/listening_statistics_provider.dart`, `services/listening_statistics.dart`, `providers/listening_rewind_provider.dart`, `services/listening_rewind.dart` | none | none |
-| Widgets and notifications | `services/player_widget_service.dart`, `services/notification_service.dart`, `services/playback_notification.dart`, `providers/playback_notification_provider.dart` | none | `PlayerWidgetProvider.kt`, `DownloadQueueWidgetProvider.kt`, notifications in `DownloadService.kt`, `PlayerWidgetBridge.swift`, `ios/PlayerWidget/` |
+| Widgets and notifications | `services/player_widget_service.dart`, `services/notification_service.dart`, `services/playback_notification.dart`, `providers/playback_notification_provider.dart` | none | `PlayerWidgetProvider.kt`, `DownloadQueueWidgetProvider.kt`, notifications in `DownloadService.kt` |
 
 ## Data Flow
 
@@ -305,11 +298,11 @@ Kotlin files in the Android folders above.
    calls `reconcileNativeDownloadHistory` (`lib/services/native_download_history.dart`)
    so `DownloadHistoryNotifier` adopts or reloads the native row.
 
-Without the native worker (iOS, or when the gate fails), items run through
+Without the native worker (or when the gate fails), items run through
 `_downloadSingleItem` (`lib/providers/download_queue_provider_single_item.dart`),
 which calls `PlatformBridge.downloadByStrategy`, finalizes in Dart, and records
 history with `DownloadHistoryNotifier.addToHistory`. Android handles that call
-in `handleDownloadByStrategy`; iOS in `CoreBackend.swift`.
+in `handleDownloadByStrategy`.
 
 ### Playback
 
@@ -391,16 +384,12 @@ in `handleDownloadByStrategy`; iOS in `CoreBackend.swift`.
 - Rust-backed methods: on Android a name outside `nativeBackendMethods` goes
   through `dispatchBackendApplication` (`SelectedCoreBackend.kt`) to
   `RustCoreBackend.dispatchApplication` (`RustCoreBackendApplication.kt`); add
-  the case there. On iOS add it to `invokeApplication` in
-  `ios/Runner/CoreBackend.swift`.
+  the case there.
 - Android-only methods: add the name to `nativeBackendMethods` and a case to
   the `when (call.method)` block in `MainActivity.kt`, calling a
   `MainActivity.handleX` function in the matching `MainActivity*Calls.kt` file.
   `MainActivityRoutingTest.kt` fails when the set and the cases differ.
-- iOS-only methods: add the name to `osMethods` in `handleMethodCall`
-  (`ios/Runner/AppDelegate.swift`) and handle it there or in `invokeOsMethod`.
-  `test/source_contracts_test.dart` pins parts of that file.
-- Large JSON: `bridgeJsonResult` in `MainActivity.kt` and `AppDelegate.swift`
+- Large JSON: `bridgeJsonResult` in `MainActivity.kt`
   writes a result of 256 KiB or more to a temporary file and returns
   `{"__json_file": "<path>"}`; Dart reads and deletes it. Use it for any result
   that can grow with the library.
@@ -465,7 +454,6 @@ Commands are in [Validation](#validation).
 | Device and performance | `integration_test/` | [integration_test/README.md](integration_test/README.md) |
 | Kotlin JVM | `android/app/src/test/kotlin/com/zarz/mornye/` | Case tables in `android/app/src/test/resources/` are also read by Dart tests |
 | Rust | `tests.rs` modules beside the code, `rust_backend/crates/extensions/tests/` | For example `rust_backend/crates/extensions/src/runtime/tests.rs` |
-| iOS | `ios/RunnerTests/` | `RunnerTests.swift` |
 
 ## Conventions
 
@@ -482,7 +470,7 @@ Commands are in [Validation](#validation).
 - After moving a file, leave a one-line `export` of the new path at the old one
   while other files import it, as `lib/services/batch_track_actions.dart` does.
 - Source-text contracts: `test/source_contracts_test.dart` pins literal text in
-  files such as `ios/Runner/AppDelegate.swift`, `NativeDownloadFinalizer.kt`,
+  files such as `NativeDownloadFinalizer.kt`,
   `NativeHistoryStore.kt`, `DownloadServiceSnapshot.kt`, and
   `lib/services/history_schema.dart`; `test/design_system_test.dart` pins file
   names; `MainActivityRoutingTest.kt` reads `MainActivity.kt`. When code moves,
