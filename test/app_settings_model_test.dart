@@ -416,7 +416,7 @@ void main() {
         useDynamicColor: false,
         seedColorValue: 0xff123456,
         useAmoled: true,
-        style: AppThemeStyle.mornye,
+        style: AppThemeStyle.material,
         mornyeAccent: MornyeAccent.blue,
         useSystemFont: true,
       );
@@ -429,7 +429,7 @@ void main() {
       expect(decoded.seedColor, const Color(0xff123456));
       expect(copied.themeMode, ThemeMode.light);
       expect(copied.useAmoled, isTrue);
-      expect(decoded.style, AppThemeStyle.mornye);
+      expect(decoded.style, AppThemeStyle.material);
       expect(decoded.mornyeAccent, MornyeAccent.blue);
       expect(copied.mornyeAccent, MornyeAccent.blue);
       expect(decoded.useSystemFont, isTrue);

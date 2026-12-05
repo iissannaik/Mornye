@@ -95,7 +95,7 @@ ThemeSettings loadBootstrapThemeSettings(SharedPreferences prefs) {
     useDynamicColor: prefs.getBool(kUseDynamicColorKey) ?? true,
     seedColorValue: prefs.getInt(kSeedColorKey) ?? kDefaultSeedColor,
     useAmoled: prefs.getBool(kUseAmoledKey) ?? false,
-    style: themeStyleFromString(prefs.getString(kThemeStyleKey)),
+    style: AppThemeStyle.material,
     mornyeAccent: _loadMornyeAccent(prefs),
     useSystemFont: prefs.getBool(kUseSystemFontKey) ?? false,
     customFontId: prefs.getString(kCustomFontIdKey) ?? '',
@@ -237,11 +237,6 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     _editState((current) => current.copyWith(themeMode: mode));
-    await _saveToStorage();
-  }
-
-  Future<void> setStyle(AppThemeStyle style) async {
-    _editState((current) => current.copyWith(style: style));
     await _saveToStorage();
   }
 

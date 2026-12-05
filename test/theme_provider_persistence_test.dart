@@ -70,7 +70,7 @@ void main() {
       expect(state.themeMode, ThemeMode.system);
       expect(state.mornyeAccent, MornyeAccent.red);
       expect(state.mornyeGlassClarity, 0.8);
-      expect(state.style, AppThemeStyle.mornye);
+      expect(state.style, AppThemeStyle.material);
       expect(state.seedColorValue, 0xff123456);
       expect(state.useDynamicColor, isFalse);
       expect(state.useAmoled, isTrue);

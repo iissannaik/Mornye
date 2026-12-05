@@ -130,10 +130,9 @@ void main() {
 
   testWidgets('only theme settings rebuild the app theme', (tester) async {
     SharedPreferences.setMockInitialValues({
-      kThemeStyleKey: AppThemeStyle.mornye.name,
       kThemeModeKey: ThemeMode.light.name,
-      kMornyeGlassClarityKey: 0.4,
-      kMornyeGlassOutlinesKey: false,
+      kSeedColorKey: 0xff123456,
+      kUseDynamicColorKey: false,
     });
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
@@ -162,7 +161,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(themes.last.extension<MornyeTheme>()!.glassClarity, 0.4);
+    // The Mornye extension is never applied: the app is Material only.
+    expect(themes.last.extension<MornyeTheme>(), isNull);
     final initialBuilds = themes.length;
     final notifier = container.read(themeProvider.notifier);
 
@@ -171,9 +171,12 @@ void main() {
     expect(container.read(themeProvider).lyricsTextScale, 1.2);
     expect(themes, hasLength(initialBuilds));
 
-    await notifier.setMornyeGlassClarity(0.6, persist: false);
+    await notifier.setSeedColor(const Color(0xff654321));
     await tester.pumpAndSettle();
     expect(themes, hasLength(initialBuilds + 1));
-    expect(themes.last.extension<MornyeTheme>()!.glassClarity, 0.6);
+    expect(
+      themes.last.colorScheme.primary,
+      isNot(themes[initialBuilds - 1].colorScheme.primary),
+    );
   });
 }

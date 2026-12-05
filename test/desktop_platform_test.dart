@@ -27,30 +27,34 @@ void main() {
   });
 
   group('default theme style', () {
-    test('stays Material on mobile', () {
-      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-        debugDefaultTargetPlatformOverride = platform;
+    test('is Material on every platform', () {
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ]) {
+        if (platform == TargetPlatform.macOS ||
+            platform == TargetPlatform.windows ||
+            platform == TargetPlatform.linux) {
+          simulateDesktop(platform);
+        } else {
+          debugDefaultTargetPlatformOverride = platform;
+        }
         expect(defaultAppThemeStyle(), AppThemeStyle.material);
         expect(themeStyleFromString(null), AppThemeStyle.material);
+        expect(themeStyleFromString('mornye'), AppThemeStyle.material);
       }
     });
 
-    test('is Mornye on macOS and Material on Windows and Linux', () {
-      simulateDesktop(TargetPlatform.macOS);
-      expect(themeStyleFromString(null), AppThemeStyle.mornye);
-      simulateDesktop(TargetPlatform.windows);
-      expect(themeStyleFromString(null), AppThemeStyle.material);
-      simulateDesktop(TargetPlatform.linux);
-      expect(themeStyleFromString(null), AppThemeStyle.material);
-    });
-
-    test('applies only when no style is stored', () async {
+    test('a saved Mornye style loads as Material', () async {
       simulateDesktop(TargetPlatform.macOS);
       SharedPreferences.setMockInitialValues({});
       var prefs = await SharedPreferences.getInstance();
-      expect(loadBootstrapThemeSettings(prefs).style, AppThemeStyle.mornye);
+      expect(loadBootstrapThemeSettings(prefs).style, AppThemeStyle.material);
 
-      SharedPreferences.setMockInitialValues({kThemeStyleKey: 'material'});
+      SharedPreferences.setMockInitialValues({kThemeStyleKey: 'mornye'});
       prefs = await SharedPreferences.getInstance();
       expect(loadBootstrapThemeSettings(prefs).style, AppThemeStyle.material);
     });

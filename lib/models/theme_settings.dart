@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/utils/desktop_platform.dart';
 
 const String kThemeModeKey = 'theme_mode';
 const String kUseDynamicColorKey = 'use_dynamic_color';
@@ -40,7 +38,7 @@ double normalizeMornyeGlassClarity(num? value) =>
     ? value.toDouble().clamp(0.0, 1.0)
     : kDefaultMornyeGlassClarity;
 
-enum AppThemeStyle { material, mornye }
+enum AppThemeStyle { material }
 
 enum MornyeAccent { red, orange, green, teal, blue, purple, pink }
 
@@ -50,15 +48,11 @@ MornyeAccent mornyeAccentFromString(String? value) =>
       orElse: () => MornyeAccent.blue,
     );
 
-/// Style used until the person picks one: Mornye on macOS, Material on
-/// Windows, Linux and mobile.
-AppThemeStyle defaultAppThemeStyle() =>
-    isDesktopPlatform && defaultTargetPlatform == TargetPlatform.macOS
-    ? AppThemeStyle.mornye
-    : AppThemeStyle.material;
+/// The app always uses the Material style.
+AppThemeStyle defaultAppThemeStyle() => AppThemeStyle.material;
 
-AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.values
-    .firstWhere((style) => style.name == value, orElse: defaultAppThemeStyle);
+/// Older saved Mornye values load as Material.
+AppThemeStyle themeStyleFromString(String? value) => AppThemeStyle.material;
 
 /// Fallback seed when dynamic color and a custom seed are unavailable.
 const int kDefaultSeedColor = 0xFF1DB954;

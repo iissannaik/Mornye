@@ -17,7 +17,6 @@ import 'package:mornye/controllers/extension_auth_launcher.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/models/library_database_models.dart';
 import 'package:mornye/models/settings.dart';
-import 'package:mornye/models/theme_settings.dart';
 import 'package:mornye/providers/download_queue_provider.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
@@ -240,10 +239,8 @@ void main() {
       final runtimeProfile = await _resolveRuntimeProfile(prefs);
       _configureImageCache(runtimeProfile);
       await orientation;
-      // Usually answered by now, so the first frame has the final theme. Only
-      // a Material theme with dynamic color uses the answer.
-      if (bootstrapTheme.style != AppThemeStyle.mornye &&
-          bootstrapTheme.useDynamicColor) {
+      // Usually answered by now, so the first frame has the final theme.
+      if (bootstrapTheme.useDynamicColor) {
         await dynamicColors.settle(const Duration(milliseconds: 100));
       }
 
@@ -428,7 +425,6 @@ Future<void> _startBackgroundPlayback() async {
     final dependencies = runtime.dependencies;
     runtime.configureBackgroundNotification(
       presentation: PlaybackNotification(
-        mornye: loadBootstrapThemeSettings(prefs).style == AppThemeStyle.mornye,
         favoriteLabel: l10n.trackOptionAddToLoved,
         unfavoriteLabel: l10n.trackOptionRemoveFromLoved,
         shuffleOnLabel: l10n.nowPlayingShuffleOn,

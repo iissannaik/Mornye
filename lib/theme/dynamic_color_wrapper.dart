@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/providers/custom_font_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 class DynamicColorWrapper extends ConsumerWidget {
@@ -90,15 +88,11 @@ class DynamicColorWrapper extends ConsumerWidget {
     final themeSettings = ref.watch(
       themeProvider.select(
         (s) => (
-          style: s.style,
           themeMode: s.themeMode,
           useDynamicColor: s.useDynamicColor,
           seedColor: s.seedColor,
           useAmoled: s.useAmoled,
-          mornyeAccent: s.mornyeAccent,
           useSystemFont: s.useSystemFont,
-          mornyeGlassClarity: s.mornyeGlassClarity,
-          mornyeGlassOutlines: s.mornyeGlassOutlines,
         ),
       ),
     );
@@ -107,34 +101,12 @@ class DynamicColorWrapper extends ConsumerWidget {
       customFontFamilyProvider.select((font) => font.asData?.value),
     );
 
-    // Both styles build below the same _DynamicColorBuilder. Switching styles
-    // must update the app in place: a different parent remounted the whole
-    // app, losing its state and briefly mounting a second macOS menu bar.
+    // The app builds the Material themes below the same _DynamicColorBuilder,
+    // so a settings change updates the app in place instead of remounting it
+    // and briefly mounting a second macOS menu bar.
     return _DynamicColorBuilder(
       colors: ref.watch(initialDynamicColorsProvider),
       builder: (lightDynamic, darkDynamic) {
-        if (themeSettings.style == AppThemeStyle.mornye) {
-          return builder(
-            MornyeTheme.build(
-              Brightness.light,
-              accent: themeSettings.mornyeAccent,
-              useSystemFont: themeSettings.useSystemFont,
-              fontFamily: fontFamily,
-              glassClarity: themeSettings.mornyeGlassClarity,
-              glassOutlines: themeSettings.mornyeGlassOutlines,
-            ),
-            MornyeTheme.build(
-              Brightness.dark,
-              accent: themeSettings.mornyeAccent,
-              useSystemFont: themeSettings.useSystemFont,
-              fontFamily: fontFamily,
-              glassClarity: themeSettings.mornyeGlassClarity,
-              glassOutlines: themeSettings.mornyeGlassOutlines,
-            ),
-            themeSettings.themeMode,
-          );
-        }
-
         final (lightTheme, darkTheme) = _buildMaterialThemes(
           useDynamicColor: themeSettings.useDynamicColor,
           lightDynamic: lightDynamic,

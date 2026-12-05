@@ -3,28 +3,19 @@ import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/constants/language_choices.dart';
-import 'package:mornye/controllers/clickable_metadata.dart';
 import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/screens/settings/home_layout_page.dart';
-import 'package:mornye/models/theme_settings.dart';
-import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/widgets/settings_choice_item.dart';
 import 'package:mornye/widgets/settings_form.dart';
-import 'package:mornye/widgets/settings_form_choice.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/settings_percent_slider.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/beta_badge.dart';
 import 'package:mornye/widgets/custom_font_setting.dart';
 import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
 
@@ -51,101 +42,36 @@ class AppearanceSettingsPage extends ConsumerWidget {
               ),
 
             ...settingsSectionSlivers(
-              title: context.l10n.appearanceStyle,
+              title: context.l10n.sectionColor,
               children: [
-                for (final style in AppThemeStyle.values)
-                  // The standard row, so the pair lines up with every other
-                  // Settings row.
-                  SettingsItem(
-                    title: style == AppThemeStyle.mornye
-                        ? 'Mornye'
-                        : 'Material',
-                    titleTrailing: style == AppThemeStyle.mornye
-                        ? const BetaBadge()
-                        : null,
-                    icon: style == AppThemeStyle.mornye
-                        ? Icons.music_note_outlined
-                        : Icons.palette_outlined,
-                    trailing: SettingsChoiceMark(
-                      selected: themeSettings.style == style,
-                      icon: Icons.check_circle,
-                    ),
-                    selected: themeSettings.style == style,
-                    onTap: () =>
-                        ref.read(themeProvider.notifier).setStyle(style),
-                    showDivider: style != AppThemeStyle.values.last,
-                  ),
+                SettingsSwitchItem(
+                  icon: Icons.wallpaper,
+                  title: context.l10n.appearanceDynamicColor,
+                  subtitle: context.l10n.appearanceDynamicColorSubtitle,
+                  value: themeSettings.useDynamicColor,
+                  onChanged: (value) => ref
+                      .read(themeProvider.notifier)
+                      .setUseDynamicColor(value),
+                  showDivider: false,
+                ),
               ],
             ),
-
-            // The preview draws a phone's tab bar, which the desktop window
-            // does not have, so the Settings form leaves it out.
-            if (!MornyeSettingsForm.of(context))
+            if (!themeSettings.useDynamicColor)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16 + wideListInset(context),
-                    vertical: 8,
+                  padding: EdgeInsets.fromLTRB(
+                    16 + wideListInset(context),
+                    12,
+                    16 + wideListInset(context),
+                    0,
                   ),
-                  child: _ThemePreviewCard(),
-                ),
-              ),
-
-            if (themeSettings.style == AppThemeStyle.mornye)
-              ...settingsSectionSlivers(
-                title: context.l10n.sectionColor,
-                children: [
-                  _MornyeAccentPicker(
-                    selected: themeSettings.mornyeAccent,
-                    onChanged: ref.read(themeProvider.notifier).setMornyeAccent,
-                  ),
-                  const _MornyeGlassClaritySlider(),
-                  SettingsSwitchItem(
-                    key: const ValueKey('mornye-glass-outlines'),
-                    icon: Icons.rounded_corner,
-                    title: context.l10n.appearanceGlassOutlines,
-                    subtitle: context.l10n.appearanceGlassOutlinesSubtitle,
-                    value: themeSettings.mornyeGlassOutlines,
-                    onChanged: ref
-                        .read(themeProvider.notifier)
-                        .setMornyeGlassOutlines,
-                    showDivider: false,
-                  ),
-                ],
-              )
-            else ...[
-              ...settingsSectionSlivers(
-                title: context.l10n.sectionColor,
-                children: [
-                  SettingsSwitchItem(
-                    icon: Icons.wallpaper,
-                    title: context.l10n.appearanceDynamicColor,
-                    subtitle: context.l10n.appearanceDynamicColorSubtitle,
-                    value: themeSettings.useDynamicColor,
-                    onChanged: (value) => ref
-                        .read(themeProvider.notifier)
-                        .setUseDynamicColor(value),
-                    showDivider: false,
-                  ),
-                ],
-              ),
-              if (!themeSettings.useDynamicColor)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16 + wideListInset(context),
-                      12,
-                      16 + wideListInset(context),
-                      0,
-                    ),
-                    child: _ColorPalettePicker(
-                      currentColor: themeSettings.seedColorValue,
-                      onColorSelected: (color) =>
-                          ref.read(themeProvider.notifier).setSeedColor(color),
-                    ),
+                  child: _ColorPalettePicker(
+                    currentColor: themeSettings.seedColorValue,
+                    onColorSelected: (color) =>
+                        ref.read(themeProvider.notifier).setSeedColor(color),
                   ),
                 ),
-            ],
+              ),
 
             ...settingsSectionSlivers(
               title: context.l10n.sectionTheme,
@@ -156,8 +82,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   onChanged: (mode) =>
                       ref.read(themeProvider.notifier).setThemeMode(mode),
                 ),
-                if (themeSettings.style == AppThemeStyle.material &&
-                    Theme.of(context).brightness == Brightness.dark)
+                if (Theme.of(context).brightness == Brightness.dark)
                   SettingsSwitchItem(
                     icon: Icons.brightness_2,
                     title: context.l10n.appearanceAmoledDark,
