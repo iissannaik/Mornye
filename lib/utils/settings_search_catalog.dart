@@ -61,7 +61,6 @@ class SettingsSearchCatalog {
     AppLocalizations l10n, {
     bool androidAudio = false,
     bool builtInPlayer = true,
-    bool showsRadioTab = false,
   }) : extensions = [
          SettingsSearchEntry(
            icon: Icons.low_priority,
@@ -1240,47 +1239,7 @@ class SettingsSearchCatalog {
            keywords: const ['storage permission', 'manage files'],
          ),
        ],
-       app = [
-         SettingsSearchEntry(
-           icon: Icons.tab_outlined,
-           title: l10n.optionsStartupTab,
-           subtitle: l10n.optionsStartupTabSubtitle,
-           keywords: [
-             'default tab',
-             l10n.navHome,
-             l10n.mornyeSearch,
-             l10n.navLibrary,
-             if (showsRadioTab) l10n.navRadio,
-           ],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.extension,
-           title: l10n.optionsExtensionStore,
-           subtitle: l10n.optionsExtensionStoreSubtitle,
-           keywords: const ['repository', 'plugin store'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.update,
-           title: l10n.optionsAutoUpdateExtensions,
-           subtitle: l10n.optionsAutoUpdateExtensionsSubtitle,
-           keywords: const ['extension updates', 'auto update', 'repository'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.open_in_browser,
-           title: l10n.extensionVerificationBrowserTitle,
-           keywords: const ['captcha', 'turnstile', 'external browser'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.system_update,
-           title: l10n.optionsCheckUpdates,
-           subtitle: l10n.optionsCheckUpdatesSubtitle,
-           keywords: const ['app update'],
-         ),
-         SettingsSearchEntry(
-           icon: Icons.new_releases,
-           title: l10n.optionsUpdateChannel,
-           keywords: const ['stable', 'preview', 'beta'],
-         ),
+       cache = [
          SettingsSearchEntry(
            icon: Icons.cleaning_services_outlined,
            title: l10n.cleanupOrphanedDownloads,
@@ -1299,13 +1258,6 @@ class SettingsSearchCatalog {
            subtitle: l10n.settingsSaveDownloadHistorySubtitle,
            keywords: const ['remember downloads'],
          ),
-         SettingsSearchEntry(
-           icon: Icons.bug_report,
-           title: l10n.optionsDetailedLogging,
-           keywords: const ['debug logs', 'diagnostics'],
-         ),
-       ],
-       cache = [
          SettingsSearchEntry(
            icon: Icons.folder_outlined,
            title: l10n.cacheAppDirectory,
@@ -1412,6 +1364,11 @@ class SettingsSearchCatalog {
            targetLabel: l10n.logFilterSection,
            keywords: const ['delete logs'],
          ),
+         SettingsSearchEntry(
+           icon: Icons.bug_report,
+           title: l10n.optionsDetailedLogging,
+           keywords: const ['debug logs', 'diagnostics'],
+         ),
        ],
        about = [
          SettingsSearchEntry(
@@ -1496,7 +1453,6 @@ class SettingsSearchCatalog {
   final List<SettingsSearchEntry> spoken;
   final List<SettingsSearchEntry> download;
   final List<SettingsSearchEntry> files;
-  final List<SettingsSearchEntry> app;
   final List<SettingsSearchEntry> cache;
   final List<SettingsSearchEntry> backup;
   final List<SettingsSearchEntry> logs;

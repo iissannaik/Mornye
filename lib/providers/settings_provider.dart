@@ -95,10 +95,13 @@ AppSettings _normalizeLoadedSettings(AppSettings loaded) {
         ),
     defaultService: loaded.defaultService,
     searchProvider: loaded.searchProvider,
-    extensionVerificationBrowserMode:
-        SettingsNotifier._normalizeExtensionVerificationBrowserMode(
-          loaded.extensionVerificationBrowserMode,
-        ),
+    // The App settings page is gone, so these keep their defaults.
+    startupTab: StartupTab.home,
+    showExtensionStore: true,
+    autoUpdateExtensions: true,
+    extensionVerificationBrowserMode: 'in_app_first',
+    checkForUpdates: true,
+    updateChannel: 'stable',
   );
 }
 

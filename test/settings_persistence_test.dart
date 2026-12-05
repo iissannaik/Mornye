@@ -56,7 +56,7 @@ class _Settings extends SettingsNotifier {
 }
 
 void main() {
-  test('the saved startup tab is available before the first frame', () async {
+  test('the startup tab is always Home', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
@@ -74,7 +74,7 @@ void main() {
       StartupTab.home,
     ]) {
       await container.read(settingsProvider.notifier).setStartupTab(tab);
-      expect(loadBootstrapSettings(prefs).startupTab, tab);
+      expect(loadBootstrapSettings(prefs).startupTab, StartupTab.home);
     }
   });
 

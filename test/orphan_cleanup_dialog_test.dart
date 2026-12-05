@@ -7,7 +7,7 @@ import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/download_history_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/app_settings_page.dart';
+import 'package:mornye/screens/settings/data_settings_section.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/settings_group.dart';
 
@@ -50,8 +50,11 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           // The shell hosts settings pages in a tab navigator.
           home: Navigator(
-            onGenerateRoute: (_) =>
-                MaterialPageRoute(builder: (_) => const AppSettingsPage()),
+            onGenerateRoute: (_) => MaterialPageRoute(
+              builder: (_) => const Scaffold(
+                body: SingleChildScrollView(child: DataSettingsSection()),
+              ),
+            ),
           ),
         ),
       ),
@@ -78,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppAlertDialog), findsNothing);
-    expect(find.byType(AppSettingsPage), findsOneWidget);
+    expect(find.byType(DataSettingsSection), findsOneWidget);
     expect(find.text('No orphaned entries found'), findsOneWidget);
   });
 
@@ -96,7 +99,9 @@ void main() {
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AppSettingsPage(),
+            home: const Scaffold(
+              body: SingleChildScrollView(child: DataSettingsSection()),
+            ),
           ),
         ),
       );

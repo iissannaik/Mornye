@@ -16,7 +16,6 @@ import 'package:mornye/screens/settings/profile_settings_page.dart';
 import 'package:mornye/screens/settings/profile_share_screen.dart'
     show profileTraitLine;
 import 'package:mornye/screens/settings/about_page.dart';
-import 'package:mornye/screens/settings/app_settings_page.dart';
 import 'package:mornye/screens/settings/appearance_settings_page.dart';
 import 'package:mornye/screens/settings/backup_restore_page.dart';
 import 'package:mornye/screens/settings/cache_management_page.dart';
@@ -87,7 +86,6 @@ enum _Page {
   extensions,
   files,
   metadata,
-  app,
   keyboard,
   cache,
   backup,
@@ -270,7 +268,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       l10n,
       androidAudio: Platform.isAndroid,
       builtInPlayer: builtInPlayer,
-      showsRadioTab: settings.showsRadioTab,
     );
     final donate = _Destination(
       id: _Page.donate,
@@ -451,16 +448,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       searchEntries: searchCatalog.metadata,
       pageBuilder: () => const MetadataSettingsPage(),
     );
-    final app = _Destination(
-      id: _Page.app,
-      icon: Icons.tune_outlined,
-      iconColor: Colors.blueGrey,
-      title: l10n.settingsApp,
-      subtitle: l10n.settingsAppSubtitle,
-      keywords: const ['update', 'channel', 'debug', 'logging'],
-      searchEntries: searchCatalog.app,
-      pageBuilder: () => const AppSettingsPage(),
-    );
     final keyboard = isDesktopPlatform
         ? _Destination(
             id: _Page.keyboard,
@@ -528,7 +515,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         sources,
         _Group(destinations: [appearance, playback]),
       ],
-      _Group(destinations: [app, ?keyboard, cache, backup]),
+      _Group(destinations: [?keyboard, cache, backup]),
       _Group(destinations: [logs, about]),
     ];
     // The list changes with the player choice; the open category stays open.
