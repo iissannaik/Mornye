@@ -140,7 +140,7 @@ jobs:
             "$apksigner" verify --verbose --print-certs --min-sdk-version 21 \
               --v4-signature-file "$apk.idsig" "$apk"
           done
-          sha256sum "$apk_dir"/Mornye-*.apk > "$apk_dir/SHA256SUMS.txt"
+          (cd "$apk_dir" && sha256sum Mornye-*.apk > SHA256SUMS.txt)
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
