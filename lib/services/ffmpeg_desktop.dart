@@ -33,7 +33,7 @@ class FFmpegUnavailableException implements Exception {
 /// 1. the folder named by `MORNYE_FFMPEG_DIR`;
 /// 2. the app bundle: `Contents/Resources/ffmpeg/` then `Contents/MacOS/` on
 ///    macOS, `ffmpeg\` next to the executable on Windows, and `lib/ffmpeg/`
-///    next to the executable on Linux (see scripts/fetch_desktop_ffmpeg.sh);
+///    next to the executable on Linux;
 /// 3. `PATH`, a developer fallback.
 @immutable
 class DesktopFFmpegTools {

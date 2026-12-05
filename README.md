@@ -214,8 +214,7 @@ original app. It uses its own website and release listings.
       </p>
       <p>
         Back up and restore settings, history and playlists. The app is open
-        source, available in 20 languages, and offers an AltStore / SideStore
-        source on iOS.
+        source and available in 20 languages.
       </p>
       <p></p>
     </td>
@@ -227,9 +226,9 @@ original app. It uses its own website and release listings.
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-development-dark.svg"><img src="assets/readme/sections/section-development-light.svg" height="32" align="top" alt=""></picture> Development
 
 Mornye+ combines a Flutter/Dart UI, a Rust backend from
-[`rust_backend/`](rust_backend/), and thin Android/iOS platform bridges.
+[`rust_backend/`](rust_backend/), and a thin Android platform bridge.
 
-See the [Contributing Guide](CONTRIBUTING.md) for setup, Android and iOS builds,
+See the [Contributing Guide](CONTRIBUTING.md) for setup, Android builds,
 Full/Lite variants, crash symbols, validation, and pull request guidelines.
 
 ---
@@ -402,20 +401,6 @@ another country's recommendations without a VPN.
 
 </details>
 
-<details>
-<summary><b>Can I add Mornye+ to AltStore or SideStore?</b></summary>
-<br>
-
-Yes! Add the Mornye+ source to receive updates directly within the app. Copy this link:
-
-```
-https://raw.githubusercontent.com/iissannaik/Mornye/refs/heads/main/apps.json
-```
-
-In AltStore/SideStore, go to **Browse > Sources**, tap **+**, and paste the link.
-
-</details>
-
 > [!NOTE]
 > If Mornye+ is useful to you, consider supporting development:
 >
@@ -452,12 +437,6 @@ Interested in contributing? Check out the [Contributing Guide](CONTRIBUTING.md) 
   <a href="https://github.com/FlazeIGuess/unitune-api"><b>UniTune</b></a> &nbsp;·&nbsp;
   <a href="https://squigly.link"><b>Squigly</b></a>
 </p>
-
----
-
-## Code signing policy
-
-See the [Windows code signing policy and release setup](.github/signpath/README.md#code-signing-policy).
 
 ---
 

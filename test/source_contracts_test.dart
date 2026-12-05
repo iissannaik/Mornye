@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/services/download_request_payload.dart';
 import 'package:mornye/services/history_database.dart';
-import 'package:mornye/utils/audio_format_utils.dart';
 
 void main() {
   group('app state database migrations', () {
@@ -21,64 +20,6 @@ void main() {
       expect(source, contains('media_json TEXT NOT NULL'));
       expect(source, contains('position_ms INTEGER NOT NULL DEFAULT 0'));
       expect(source, contains('updatePlaybackSessionState'));
-    });
-  });
-
-  group('iOS background download lifecycle', () {
-    final appDelegateSource = File(
-      'ios/Runner/AppDelegate.swift',
-    ).readAsStringSync();
-    final queueProviderSource = File(
-      'lib/providers/download_queue_provider.dart',
-    ).readAsStringSync();
-
-    test('acquires background time before starting long-running work', () {
-      final beginCase = RegExp(
-        r'case "beginBackgroundDownloadTask":[\s\S]*?result\(nil\)',
-      ).firstMatch(appDelegateSource);
-      expect(beginCase, isNotNull);
-      expect(
-        beginCase!.group(0)!.indexOf('beginBackgroundDownloadTask()'),
-        lessThan(beginCase.group(0)!.indexOf('result(nil)')),
-      );
-    });
-
-    test('expiration safely defers and foreground resumes the queue', () {
-      expect(appDelegateSource, contains('iosBackgroundDownloadExpired'));
-      final expirationHandler = RegExp(
-        r'if self\?\.downloadsActive == true \{[\s\S]*?\n\s*\}',
-      ).firstMatch(appDelegateSource);
-      expect(expirationHandler, isNotNull);
-      expect(
-        expirationHandler!.group(0)!,
-        contains('self?.coreBackend.cancelActiveDownloads()'),
-      );
-      expect(
-        expirationHandler
-            .group(0)!
-            .indexOf('self?.coreBackend.cancelActiveDownloads()'),
-        lessThan(
-          expirationHandler.group(0)!.indexOf('iosBackgroundDownloadExpired'),
-        ),
-      );
-      expect(
-        RegExp(
-          r'pauseQueue\(\s*persistAcrossRestarts:\s*false,\s*'
-          r'nativeCancelledItemIds:\s*cancelledItemIds,\s*\)',
-        ).hasMatch(queueProviderSource),
-        true,
-      );
-      expect(queueProviderSource, contains('_iosBackgroundExecutionExpired'));
-      expect(queueProviderSource, contains('final requeueItemIds ='));
-      expect(
-        queueProviderSource,
-        contains('if (!state.isProcessing && requeueItemIds.isEmpty) return;'),
-      );
-      expect(queueProviderSource, contains('if (alreadyForeground) {'));
-      expect(
-        queueProviderSource,
-        contains('resumePendingDownloadsOnForeground();'),
-      );
     });
   });
 

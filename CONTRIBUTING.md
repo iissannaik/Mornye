@@ -27,7 +27,6 @@ The repository is the source of truth for tool versions:
 - Dart: bundled with the pinned Flutter SDK
 - Rust: `rust_backend/rust-toolchain.toml` and `rust_backend/Cargo.lock`
 - Android SDK, NDK, and Java: `.github/workflows/ci.yml`
-- Xcode: required only for iOS builds
 
 [FVM](https://fvm.app/) is recommended. If you do not use FVM, install the
 exact Flutter version declared in `.fvmrc` and replace `fvm flutter` with
@@ -56,7 +55,7 @@ exact Flutter version declared in `.fvmrc` and replace `fvm flutter` with
    [Flutter #192724](https://github.com/flutter/flutter/pull/192724), which is
    still a draft upstream. It changes one cache lookup in the pinned SDK and
    is safe to run again after restoring an SDK cache. Run it once for every
-   fresh Flutter installation before testing or building on any platform.
+   fresh Flutter installation before testing or building Android.
    Use `--check` to verify an SDK without changing it. Review or retire the
    patch when changing `.fvmrc`; unsupported versions fail before modification.
 
@@ -73,11 +72,10 @@ exact Flutter version declared in `.fvmrc` and replace `fvm flutter` with
    ```
 
 The About footer shows the short commit supplied through `GIT_COMMIT` at
-compile time. Android Gradle and the iOS Flutter build phase supply it
-automatically, including direct mobile Flutter builds and Xcode builds.
-An explicit `--dart-define` takes precedence. Supply it when building from
-a source archive without Git metadata or running desktop Flutter commands
-directly; without a revision, the footer shows only the copyright.
+compile time. Android Gradle supplies it automatically, including direct
+mobile Flutter builds. An explicit `--dart-define` takes precedence. Supply it
+when building from a source archive without Git metadata; without a revision,
+the footer shows only the copyright.
 
 ## Building the App
 
@@ -91,8 +89,8 @@ bash scripts/build_android.sh --production
 ```
 
 Production mode requires the staged SDK and rejects `--lite`. Release CI uses
-this mode and requires Discord on both Android and iOS. Fresh hosted runners
-must prepare the SDK before the release checks can pass. See
+this mode and requires Discord. Fresh hosted runners must prepare the SDK before
+the release checks can pass. See
 [Discord build setup](third_party/mornye_discord/README.md#build-setup) for
 local staging and the CI decryption secret. Unencrypted SDK files are not
 committed to the repository.
@@ -104,21 +102,6 @@ playback and downloads. Debug builds can also run without the SDK.
 To build only ARM64, set `MORNYE_RUST_ANDROID_ABIS=arm64-v8a`. The script uses
 the Flutter version in `.fvmrc` and audits the selected split APKs and universal
 APK. Android Gradle builds the Rust native artifacts automatically.
-
-### iOS Builds
-
-The app targets iOS 15.0 and later. The player widget requires iOS 17, and
-the Mornye Link remote Now Playing extension requires iOS 27.
-
-On macOS, run `bash scripts/build_ios.sh`, then `(cd ios && pod install)` before
-opening `ios/Runner.xcworkspace`. The application uses the Rust backend.
-
-For iOS Lite, run CocoaPods and the app build with `MORNYE_DISCORD_SDK=0`.
-An existing Pods installation must be regenerated with that setting. Production
-release CI requires the staged Discord SDK on iOS as well.
-
-For native iOS codec checks, see the
-[FFmpeg capability probe](scripts/README_ios_ffmpeg_capabilities.md).
 
 ### Android Crash Symbols
 
@@ -154,9 +137,9 @@ LASTFM_API_SECRET=your_application_shared_secret
 ```
 
 Pass `--dart-define-from-file=.env.lastfm` to `fvm flutter run`, a Flutter
-build or `scripts/build_android.sh`. Desktop CI and the Android, iOS and
-desktop release jobs read the repository secrets `LASTFM_API_KEY` and
-`LASTFM_API_SECRET`; fork builds omit the integration's credentials. Never
+build or `scripts/build_android.sh`. The Android CI and release jobs read the
+repository secrets `LASTFM_API_KEY` and `LASTFM_API_SECRET`; fork builds omit
+the integration's credentials. Never
 commit real values. Each listener's session is stored separately in the OS
 secure storage and is not part of the offline queue. On a phone the
 connection finishes when the app comes back from the browser, also after the
@@ -172,7 +155,6 @@ remote session and catalog previews do not submit listening history.
 lib/          Flutter UI, state, models, and platform orchestration
 rust_backend/ Production backend, native bindings, and unit tests
 android/      Android platform bridge and foreground worker
-ios/          iOS platform bridge and application project
 test/         Flutter unit and widget tests
 integration_test/ Device and emulator tests (including performance drivers)
 third_party/  Vendored and patched packages (audio_service, audioplayers forks,
