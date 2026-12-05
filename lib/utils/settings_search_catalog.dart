@@ -1271,6 +1271,17 @@ class SettingsSearchCatalog {
            keywords: const ['captcha', 'turnstile', 'external browser'],
          ),
          SettingsSearchEntry(
+           icon: Icons.system_update,
+           title: l10n.optionsCheckUpdates,
+           subtitle: l10n.optionsCheckUpdatesSubtitle,
+           keywords: const ['app update'],
+         ),
+         SettingsSearchEntry(
+           icon: Icons.new_releases,
+           title: l10n.optionsUpdateChannel,
+           keywords: const ['stable', 'preview', 'beta'],
+         ),
+         SettingsSearchEntry(
            icon: Icons.cleaning_services_outlined,
            title: l10n.cleanupOrphanedDownloads,
            subtitle: l10n.cleanupOrphanedDownloadsSubtitle,

@@ -143,6 +143,8 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
       json['autoHideLyricsControlsWithAccessibility'] as bool? ?? false,
   compactPlayer: json['compactPlayer'] as bool? ?? false,
   isFirstLaunch: json['isFirstLaunch'] as bool? ?? true,
+  checkForUpdates: json['checkForUpdates'] as bool? ?? true,
+  updateChannel: json['updateChannel'] as String? ?? 'stable',
   hasSearchedBefore: json['hasSearchedBefore'] as bool? ?? false,
   folderOrganization: json['folderOrganization'] as String? ?? 'none',
   folderPathTemplate:
@@ -400,6 +402,8 @@ Map<String, dynamic> _$AppSettingsToJson(
       instance.autoHideLyricsControlsWithAccessibility,
   'compactPlayer': instance.compactPlayer,
   'isFirstLaunch': instance.isFirstLaunch,
+  'checkForUpdates': instance.checkForUpdates,
+  'updateChannel': instance.updateChannel,
   'hasSearchedBefore': instance.hasSearchedBefore,
   'folderOrganization': instance.folderOrganization,
   'folderPathTemplate': instance.folderPathTemplate,

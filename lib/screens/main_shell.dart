@@ -44,10 +44,12 @@ import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/discord_presence_service.dart';
 import 'package:mornye/services/notification_service.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
+import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/widgets/app_announcement_dialog.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/download_queue_feedback.dart';
 import 'package:mornye/widgets/open_audio_button.dart';
+import 'package:mornye/widgets/update_dialog.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/nav_destination_icons.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -137,6 +139,7 @@ class _MainShellState extends ConsumerState<MainShell>
     begin: 0.92,
     end: 1,
   ).animate(_tabJumpScaleCurve);
+  bool _hasCheckedUpdate = false;
   bool _hasCheckedAppAnnouncement = false;
   bool _initialSafRepairComplete = false;
   bool _safRepairDialogVisible = false;
@@ -369,7 +372,10 @@ class _MainShellState extends ConsumerState<MainShell>
       _setupShareListener();
       await _checkSafMigration();
       if (!mounted) return;
-      await _checkAppAnnouncement();
+      final updateDialogShown = await _checkForUpdates();
+      if (!updateDialogShown) {
+        await _checkAppAnnouncement();
+      }
     });
   }
 

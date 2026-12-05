@@ -1088,6 +1088,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
   }
 
+  void setCheckForUpdates(bool enabled) =>
+      _commit(state.copyWith(checkForUpdates: enabled));
+
+  void setUpdateChannel(String channel) =>
+      _commit(state.copyWith(updateChannel: channel));
+
   void setHasSearchedBefore() {
     if (!state.hasSearchedBefore) {
       _commit(state.copyWith(hasSearchedBefore: true));
