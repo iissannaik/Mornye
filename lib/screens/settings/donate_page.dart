@@ -8,6 +8,7 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
+import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/widgets/app_content_card.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -577,9 +578,37 @@ class _DonateMethodItem extends StatelessWidget {
         onTap: () => _handleTap(context),
       );
     }
+    final copyable = method.isWallet;
+    final Widget trailing;
+    if (copyable && method.isLink) {
+      // A wallet that also has a deep link (UPI) opens its app on tap; the
+      // copy button keeps the address one tap away.
+      trailing = Tooltip(
+        message: MaterialLocalizations.of(context).copyButtonLabel,
+        child: InkResponse(
+          onTap: () => _copyAddress(context),
+          radius: 24,
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: AppIcon(
+              Icons.copy_rounded,
+              size: 18,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    } else {
+      trailing = AppIcon(
+        copyable ? Icons.copy_rounded : Icons.open_in_new,
+        size: 18,
+        color: colorScheme.onSurfaceVariant,
+      );
+    }
     // Every method shares the icon container role; the glyph identifies it.
     return InkWell(
       onTap: () => _handleTap(context),
+      onLongPress: copyable ? () => _copyAddress(context) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -621,11 +650,7 @@ class _DonateMethodItem extends StatelessWidget {
                 ],
               ),
             ),
-            AppIcon(
-              method.isWallet ? Icons.copy_rounded : Icons.open_in_new,
-              size: 18,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            trailing,
           ],
         ),
       ),
@@ -633,20 +658,13 @@ class _DonateMethodItem extends StatelessWidget {
   }
 
   Future<void> _handleTap(BuildContext context) async {
-    if (method.isWallet) {
-      await Clipboard.setData(ClipboardData(text: method.walletAddress!));
-      if (context.mounted) {
-        showAppSnackBar(
-          context,
-          content: Text(context.l10n.donateAddressCopied(method.title)),
-          duration: const Duration(seconds: 2),
-        );
-      }
+    final url = method.url;
+    final canCopy = method.isWallet;
+    // Desktops have no UPI app, so a deep link there copies its address.
+    if (url == null || url.isEmpty || (canCopy && isDesktopPlatform)) {
+      await _copyAddress(context);
       return;
     }
-
-    final url = method.url;
-    if (url == null || url.isEmpty) return;
 
     final uri = Uri.tryParse(url);
     var opened = false;
@@ -655,14 +673,31 @@ class _DonateMethodItem extends StatelessWidget {
         opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
     } on Object {
-      // Reported below.
+      // Handled below.
     }
-    if (!opened && context.mounted) {
-      showAppSnackBar(
-        context,
-        content: Text(context.l10n.announcementUnableToOpenLink),
-      );
+    if (opened) return;
+    if (!context.mounted) return;
+    // A phone without the matching app still gets the address to paste.
+    if (canCopy) {
+      await _copyAddress(context);
+      return;
     }
+    showAppSnackBar(
+      context,
+      content: Text(context.l10n.announcementUnableToOpenLink),
+    );
+  }
+
+  Future<void> _copyAddress(BuildContext context) async {
+    final address = method.walletAddress;
+    if (address == null || address.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: address));
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      content: Text(context.l10n.donateAddressCopied(method.title)),
+      duration: const Duration(seconds: 2),
+    );
   }
 }
 
@@ -739,6 +774,8 @@ Widget _methodIcon(DonateMethod method, Color color) {
           fontWeight: FontWeight.bold,
         ),
       );
+    case 'upi':
+      return AppIcon(Icons.currency_rupee, color: color, size: 22);
     case 'coffee':
       return AppIcon(Icons.local_cafe_rounded, color: color, size: 22);
     case 'heart':

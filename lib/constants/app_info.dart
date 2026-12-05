@@ -24,6 +24,15 @@ class AppInfo {
   static const String instagramHandle = '@muntazir_issan';
   static const String instagramUrl = 'https://instagram.com/muntazir_issan';
 
+  /// The edition maintainer's UPI, offered on the Donate page.
+  static const String upiId = 'issannaik@pingpay';
+  static const String upiPayeeName = maintainerName;
+  static String get upiUrl {
+    final id = Uri.encodeComponent(upiId);
+    final name = Uri.encodeComponent(upiPayeeName);
+    return 'upi://pay?pa=$id&pn=$name&cu=INR';
+  }
+
   static const String githubRepo = 'iissannaik/Mornye';
   static const String githubUrl = 'https://github.com/$githubRepo';
   static const String websiteUrl = 'https://iissannaik.github.io';

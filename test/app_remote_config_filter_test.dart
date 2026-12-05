@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
 
 void main() {
@@ -55,8 +56,11 @@ void main() {
         isTrue,
       );
       expect(config.donate.title, 'Support Mornye');
-      expect(config.donate.methods, hasLength(2));
-      expect(config.donate.methods.first.color, 0xFFFF5E5B);
+      expect(config.donate.methods, hasLength(3));
+      // This edition's own UPI leads, wherever the API's list comes from.
+      expect(config.donate.methods.first.id, 'upi');
+      expect(config.donate.methods.first.walletAddress, AppInfo.upiId);
+      expect(config.donate.methods[1].color, 0xFFFF5E5B);
       expect(config.donate.methods.last.isWallet, isTrue);
       expect(config.donate.supporters, ['Alice', 'Bob']);
       expect(config.donate.notices, ['No paywalls']);

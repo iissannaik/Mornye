@@ -110,6 +110,50 @@ void main() {
     );
   });
 
+  testWidgets('the UPI row offers its address for copying', (tester) async {
+    final copied = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DonatePage(remoteConfigService: _OfflineConfig()),
+      ),
+    );
+    await tester.pump();
+
+    final method = DonateConfig.fallback().methods.firstWhere(
+      (method) => method.id == 'upi',
+    );
+    final row = find.text(method.title);
+    await tester.ensureVisible(row);
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Copy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(copied, [method.walletAddress]);
+
+    copied.clear();
+    await tester.longPress(row);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(copied, [method.walletAddress]);
+  });
+
   testWidgets('the desktop form lists the methods as link rows', (
     tester,
   ) async {

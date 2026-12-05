@@ -151,7 +151,7 @@ class DonateConfig {
 
   factory DonateConfig.fromJson(Map<String, dynamic> json) {
     final monthlyGoalJson = json['monthly_goal'];
-    final methods = (json['methods'] as List<dynamic>? ?? const [])
+    final remoteMethods = (json['methods'] as List<dynamic>? ?? const [])
         .whereType<Map<Object?, Object?>>()
         .map((value) => DonateMethod.fromJson(Map<String, dynamic>.from(value)))
         .where((method) => method.isValid)
@@ -162,7 +162,9 @@ class DonateConfig {
       title: _readString(json['title']).isEmpty
           ? 'Support ${AppInfo.appName}'
           : _mobileDonationText(_readString(json['title'])),
-      methods: methods.isEmpty ? DonateConfig.fallback().methods : methods,
+      methods: _withLocalUpi(
+        remoteMethods.isEmpty ? DonateConfig.fallback().methods : remoteMethods,
+      ),
       supporters: _readStringList(
         json['supporters'] ?? json['recent_supporters'],
       ),
@@ -177,12 +179,32 @@ class DonateConfig {
     );
   }
 
+  /// This edition's own UPI, which the API's method list does not replace.
+  static final DonateMethod localUpi = DonateMethod(
+    id: 'upi',
+    title: 'UPI',
+    subtitle: AppInfo.upiId,
+    url: AppInfo.upiUrl,
+    walletAddress: AppInfo.upiId,
+    icon: 'upi',
+    color: 0xFF2E7D32,
+  );
+
+  static List<DonateMethod> _withLocalUpi(List<DonateMethod> methods) {
+    final present = methods.any(
+      (method) =>
+          method.id == localUpi.id || method.walletAddress == AppInfo.upiId,
+    );
+    return present ? methods : [localUpi, ...methods];
+  }
+
   factory DonateConfig.fallback() {
-    return const DonateConfig(
+    return DonateConfig(
       enabled: true,
       title: 'Support ${AppInfo.appName}',
       methods: [
-        DonateMethod(
+        localUpi,
+        const DonateMethod(
           id: 'kofi',
           title: 'Ko-fi',
           subtitle: 'ko-fi.com/zarzet',
@@ -190,7 +212,7 @@ class DonateConfig {
           icon: 'kofi',
           color: 0xFFFF5E5B,
         ),
-        DonateMethod(
+        const DonateMethod(
           id: 'github-sponsors',
           title: 'GitHub Sponsors',
           subtitle: 'github.com/sponsors/zarzet',
@@ -198,7 +220,7 @@ class DonateConfig {
           icon: 'github',
           color: 0xFF2D333B,
         ),
-        DonateMethod(
+        const DonateMethod(
           id: 'usdt-trc20',
           title: 'USDT (TRC20)',
           subtitle: 'TL7iAqjq9M8BwVMi9AtHvuAGHtdwEvsDta',
@@ -207,8 +229,8 @@ class DonateConfig {
           color: 0xFF26A17B,
         ),
       ],
-      supporters: [],
-      notices: [
+      supporters: const [],
+      notices: const [
         'Not selling early access, premium features, or paywalls',
         'Funds go to dev tools and testing devices',
         'Your support helps keep this project active',
